@@ -1,0 +1,83 @@
+@model CargoLink.Web.Models.AnalyticsViewModel
+@using Newtonsoft.Json
+@{
+    ViewBag.Title = "Analytics & BI";
+    string mLabels = JsonConvert.SerializeObject(Model.MonthlySeries.Select(x => x.Label));
+    string mTotal = JsonConvert.SerializeObject(Model.MonthlySeries.Select(x => x.Total));
+    string mDeliv = JsonConvert.SerializeObject(Model.MonthlySeries.Select(x => x.Delivered));
+    string wLabels = JsonConvert.SerializeObject(Model.WarehouseStats.Select(x => x.Warehouse.Code));
+    string wUtil = JsonConvert.SerializeObject(Model.WarehouseStats.Select(x => x.UtilizationPercent));
+}
+
+<div class="cl-page-bar">
+    <div>
+        <div class="cl-eyebrow-app mb-1">Business Intelligence</div>
+        <h1 class="h3 fw-bold mb-1">Analytics &amp; Performance</h1>
+        <p class="small text-muted mb-0">Operational trends &amp; SLA benchmarks &middot; <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Demonstration Analytics</span></p>
+    </div>
+    <a href="@Url.Action("ShipmentsCsv", "Reports")" class="btn btn-sm btn-primary"><i class="bi bi-download me-1"></i>Export Dataset</a>
+</div>
+
+<div class="cl-kpi-strip mb-4 gsap-card">
+    <div class="cl-kpi-cell"><div class="cl-kpi-label mb-1">Delivery Success</div><div class="cl-kpi-val text-success" data-count-to="@Model.Stats.OnTimePercent" data-suffix="%">0%</div><div class="small text-muted mt-1">SLA benchmark</div></div>
+    <div class="cl-kpi-cell"><div class="cl-kpi-label mb-1">Delayed Share</div><div class="cl-kpi-val text-danger" data-count-to="@Model.DelayedPercent.ToString("0.0")" data-decimals="1" data-suffix="%">0%</div><div class="small text-muted mt-1">@Model.Stats.Delayed shipments</div></div>
+    <div class="cl-kpi-cell"><div class="cl-kpi-label mb-1">Avg Delivery Time</div><div class="cl-kpi-val cl-mono" data-count-to="@Model.Stats.AvgDeliveryHours.ToString("0.0")" data-decimals="1" data-suffix="h">0h</div><div class="small text-muted mt-1">Dispatch to POD</div></div>
+    <div class="cl-kpi-cell"><div class="cl-kpi-label mb-1">Dispatch Efficiency</div><div class="cl-kpi-val text-primary" data-count-to="@Model.DispatchEfficiencyPercent" data-suffix="%">0%</div><div class="small text-muted mt-1">On-schedule bays</div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7 gsap-card">
+        <div class="cl-card p-4 h-100">
+            <h6 class="fw-bold mb-1">Monthly Shipment Volume Trend</h6>
+            <small class="text-muted d-block mb-3">Demonstration historical curve vs. live backend snapshot</small>
+            <div style="height:310px;"><canvas id="biMonthlyChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-5 gsap-card">
+        <div class="cl-card p-4 h-100">
+            <h6 class="fw-bold mb-1">Warehouse Utilization Comparison</h6>
+            <small class="text-muted d-block mb-3">Percentage of TEU capacity utilized</small>
+            <div style="height:310px;"><canvas id="biHubChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            var isDark = function () { return document.documentElement.getAttribute("data-theme") === "dark"; };
+            var c1 = new Chart(document.getElementById("biMonthlyChart"), {
+                type: "line",
+                data: {
+                    labels: @Html.Raw(mLabels),
+                    datasets: [
+                        { label: "Total Volume", data: @Html.Raw(mTotal), borderColor: "#2563EB", backgroundColor: "rgba(37,99,235,0.1)", fill: true, tension: 0.36, borderWidth: 2.5, pointRadius: 3 },
+                        { label: "Delivered", data: @Html.Raw(mDeliv), borderColor: "#22D3EE", backgroundColor: "rgba(34,211,238,0.08)", fill: true, tension: 0.36, borderWidth: 2.5, pointRadius: 3 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: isDark() ? "#cbd5e1" : "#334155", usePointStyle: true } } }, scales: { x: { ticks: { color: isDark() ? "#94a3b8" : "#64748b" }, grid: { display: false } }, y: { ticks: { color: isDark() ? "#94a3b8" : "#64748b" }, grid: { color: isDark() ? "rgba(148,163,184,0.12)" : "#EEF2F7" } } } }
+            });
+            var c2 = new Chart(document.getElementById("biHubChart"), {
+                type: "bar",
+                data: {
+                    labels: @Html.Raw(wLabels),
+                    datasets: [{ label: "Utilization %", data: @Html.Raw(wUtil), backgroundColor: "rgba(37,99,235,0.88)", borderRadius: 6 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { max: 100, ticks: { color: isDark() ? "#94a3b8" : "#64748b" }, grid: { color: isDark() ? "rgba(148,163,184,0.12)" : "#EEF2F7" } }, y: { ticks: { color: isDark() ? "#cbd5e1" : "#334155" }, grid: { display: false } } } }
+            });
+            window.addEventListener("cargolink:themechange", function () {
+                var d = isDark();
+                c1.options.plugins.legend.labels.color = d ? "#cbd5e1" : "#334155";
+                c1.options.scales.x.ticks.color = d ? "#94a3b8" : "#64748b";
+                c1.options.scales.y.ticks.color = d ? "#94a3b8" : "#64748b";
+                c1.options.scales.y.grid.color = d ? "rgba(148,163,184,0.12)" : "#EEF2F7";
+                c1.update();
+                c2.options.scales.x.ticks.color = d ? "#94a3b8" : "#64748b";
+                c2.options.scales.x.grid.color = d ? "rgba(148,163,184,0.12)" : "#EEF2F7";
+                c2.options.scales.y.ticks.color = d ? "#cbd5e1" : "#334155";
+                c2.update();
+            });
+        })();
+    </script>
+}

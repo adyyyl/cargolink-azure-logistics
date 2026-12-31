@@ -1,0 +1,53 @@
+@model CargoLink.Web.Models.Shipment
+@{
+    ViewBag.Title = "Edit " + Model.ContainerId;
+    List<Warehouse> warehouses = ViewBag.Warehouses as List<Warehouse>;
+    string[] statuses = ViewBag.Statuses as string[];
+    string[] priorities = ViewBag.Priorities as string[];
+    string[] containerTypes = ViewBag.ContainerTypes as string[];
+}
+<div class="mb-4">
+    <a href="@Url.Action("Details", "Shipments", new { id = Model.ContainerId })" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to @Model.ContainerId</a>
+    <h1 class="h3 fw-bold mt-1 mb-0">Edit <span class="cl-mono">@Model.ContainerId</span></h1>
+</div>
+<div class="cl-card p-4 mx-auto" style="max-width:960px;">
+    @using (Html.BeginForm("Edit", "Shipments", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.ContainerId)
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+        <div class="row g-3">
+            <div class="col-md-4"><label class="form-label small fw-semibold">Container ID</label><input type="text" class="form-control cl-mono" value="@Model.ContainerId" readonly="readonly" /></div>
+            <div class="col-md-4">@Html.LabelFor(m => m.ManifestNo, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.ManifestNo, new { @class = "form-control cl-mono" })</div>
+            <div class="col-md-4">@Html.LabelFor(m => m.Priority, new { @class = "form-label small fw-semibold" })<select name="Priority" class="form-select">@foreach (string pr in priorities) { <option value="@pr" selected="@(Model.Priority == pr ? "selected" : null)">@pr</option> }</select></div>
+
+            <div class="col-md-6">@Html.LabelFor(m => m.CustomerName, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.CustomerName, new { @class = "form-control" })</div>
+            <div class="col-md-6">@Html.LabelFor(m => m.CustomerEmail, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.CustomerEmail, new { @class = "form-control" })</div>
+
+            <div class="col-md-6">@Html.LabelFor(m => m.OriginWarehouse, new { @class = "form-label small fw-semibold" })<select name="OriginWarehouse" class="form-select">@foreach (Warehouse w in warehouses) { <option value="@w.Code" selected="@(Model.OriginWarehouse == w.Code ? "selected" : null)">@w.Code - @w.Name</option> }</select></div>
+            <div class="col-md-6">@Html.LabelFor(m => m.DestinationWarehouse, new { @class = "form-label small fw-semibold" })<select name="DestinationWarehouse" class="form-select">@foreach (Warehouse w in warehouses) { <option value="@w.Code" selected="@(Model.DestinationWarehouse == w.Code ? "selected" : null)">@w.Code - @w.Name</option> }</select></div>
+
+            <div class="col-md-6">@Html.LabelFor(m => m.Carrier, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.Carrier, new { @class = "form-control" })</div>
+            <div class="col-md-6">@Html.LabelFor(m => m.CargoDescription, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.CargoDescription, new { @class = "form-control" })</div>
+
+            <div class="col-md-3">@Html.LabelFor(m => m.ContainerType, new { @class = "form-label small fw-semibold" })<select name="ContainerType" class="form-select">@foreach (string ct in containerTypes) { <option value="@ct" selected="@(Model.ContainerType == ct ? "selected" : null)">@ct</option> }</select></div>
+            <div class="col-md-3">@Html.LabelFor(m => m.WeightTons, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.WeightTons, new { @class = "form-control cl-mono", type = "number", step = "0.1" })</div>
+            <div class="col-md-3">@Html.LabelFor(m => m.DockBay, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.DockBay, new { @class = "form-control" })</div>
+            <div class="col-md-3">@Html.LabelFor(m => m.SealNumber, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.SealNumber, new { @class = "form-control cl-mono" })</div>
+
+            <div class="col-md-4">@Html.LabelFor(m => m.AssignedDriver, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.AssignedDriver, new { @class = "form-control" })</div>
+            <div class="col-md-4">@Html.LabelFor(m => m.VehicleDetails, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.VehicleDetails, new { @class = "form-control cl-mono" })</div>
+            <div class="col-md-4">@Html.LabelFor(m => m.Status, new { @class = "form-label small fw-semibold" })<select name="Status" class="form-select">@foreach (string st in statuses) { <option value="@st" selected="@(Model.Status == st ? "selected" : null)">@st</option> }</select></div>
+
+            <div class="col-md-4">@Html.LabelFor(m => m.CurrentLocation, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.CurrentLocation, new { @class = "form-control" })</div>
+            <div class="col-md-4">@Html.LabelFor(m => m.EtaUtc, new { @class = "form-label small fw-semibold" })<input type="datetime-local" name="EtaUtc" class="form-control cl-mono" value="@Model.EtaUtc.ToString("yyyy-MM-ddTHH:mm")" /></div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Timeline Update Note</label><input type="text" name="eventNote" class="form-control" placeholder="Optional reason..." /></div>
+            <div class="col-12">@Html.LabelFor(m => m.OperationalNotes, new { @class = "form-label small fw-semibold" })@Html.TextAreaFor(m => m.OperationalNotes, new { @class = "form-control", rows = "2" })</div>
+        </div>
+        <hr class="my-4" />
+        <div class="d-flex justify-content-end gap-2">
+            <a href="@Url.Action("Details", "Shipments", new { id = Model.ContainerId })" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+        </div>
+    }
+</div>

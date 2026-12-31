@@ -1,0 +1,17 @@
+@{
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+    ViewBag.Title = "Access Restricted";
+}
+<section style="padding:8rem 0 5rem;min-height:80vh;background:#080D1B;">
+    <div class="container">
+        <div class="cl-glass p-5 text-center mx-auto" style="max-width:540px;">
+            <i class="bi bi-shield-lock-fill text-warning mb-3 d-block" style="font-size:3rem;"></i>
+            <h2 class="fw-bold mb-2">403 &middot; Insufficient Role Permissions</h2>
+            <p class="small mb-4" style="color:#94A3B8;">CargoLink enforces role-based access control on the backend. Contact your Administrator if you require elevated privileges.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="@Url.Action("Index", "Dashboard")" class="btn cl-btn-primary">Return to Dashboard</a>
+                <a href="@Url.Action("Index", "Home")" class="btn cl-btn-ghost">Home</a>
+            </div>
+        </div>
+    </div>
+</section>

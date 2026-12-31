@@ -1,0 +1,17 @@
+@{
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+    ViewBag.Title = "Not Found";
+}
+<section style="padding:8rem 0 5rem;min-height:80vh;background:#080D1B;">
+    <div class="container">
+        <div class="cl-glass p-5 text-center mx-auto" style="max-width:540px;">
+            <div class="cl-mono fw-bold text-info mb-2" style="font-size:3.2rem;">404</div>
+            <h2 class="fw-bold mb-2">Page or Route Not Found</h2>
+            <p class="small mb-4" style="color:#94A3B8;">Try looking up a container ID on our public tracking portal.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="@Url.Action("Index", "Track")" class="btn cl-btn-primary">Track Shipment</a>
+                <a href="@Url.Action("Index", "Home")" class="btn cl-btn-ghost">Home</a>
+            </div>
+        </div>
+    </div>
+</section>

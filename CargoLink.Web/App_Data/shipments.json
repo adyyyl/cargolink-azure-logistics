@@ -1,0 +1,618 @@
+[
+  {
+    "ContainerId": "CLNK-482910",
+    "ManifestNo": "MNF-2612-1041",
+    "OriginWarehouse": "BOM-01",
+    "DestinationWarehouse": "DEL-02",
+    "Carrier": "BlueDart Freight Rail",
+    "CargoDescription": "Industrial Electronics & Cloud Server Racks",
+    "ContainerType": "40ft High Cube",
+    "WeightTons": 21.4,
+    "DockBay": "Bay B4",
+    "Priority": "Express",
+    "Status": "In Transit",
+    "CurrentLocation": "Vadodara Rail Corridor, GJ",
+    "DispatchTimeUtc": "2026-12-29T14:00:00Z",
+    "EtaUtc": "2026-12-30T19:30:00Z",
+    "LastUpdatedUtc": "2026-12-30T06:20:00Z",
+    "DispatcherName": "R. Sharma",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T06:20:00Z",
+        "Location": "Vadodara Rail Corridor, GJ",
+        "Status": "In Transit",
+        "Note": "RFID scan cleared at freight corridor KM-392; running on schedule."
+      },
+      {
+        "TimestampUtc": "2026-12-29T21:10:00Z",
+        "Location": "Surat Interchange Yard",
+        "Status": "In Transit",
+        "Note": "Locomotive crew handover completed."
+      },
+      {
+        "TimestampUtc": "2026-12-29T14:00:00Z",
+        "Location": "Mumbai JNPT Hub",
+        "Status": "Scheduled",
+        "Note": "Seal #SL-88412 verified and container loaded at Bay B4."
+      }
+    ],
+    "SealNumber": "SL-88410",
+    "CustomerEmail": "user@cargolink.local",
+    "ReceiverName": "Ananya Verma"
+  },
+  {
+    "ContainerId": "CLNK-739204",
+    "ManifestNo": "MNF-2612-1042",
+    "OriginWarehouse": "MAA-03",
+    "DestinationWarehouse": "BLR-04",
+    "Carrier": "Mahindra Logistics Fleet",
+    "CargoDescription": "Automotive EV Battery Modules",
+    "ContainerType": "40ft Reefer",
+    "WeightTons": 18.7,
+    "DockBay": "Bay C2",
+    "Priority": "Critical",
+    "Status": "Out for Delivery",
+    "CurrentLocation": "Hosur Highway Toll Plaza, TN",
+    "DispatchTimeUtc": "2026-12-29T20:00:00Z",
+    "EtaUtc": "2026-12-30T09:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T06:45:00Z",
+    "DispatcherName": "K. Nair",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T06:45:00Z",
+        "Location": "Hosur Highway Toll Plaza, TN",
+        "Status": "Out for Delivery",
+        "Note": "Final-mile convoy approaching Bengaluru South gate; temp steady at 18C."
+      },
+      {
+        "TimestampUtc": "2026-12-30T02:15:00Z",
+        "Location": "Krishnagiri Hub",
+        "Status": "In Transit",
+        "Note": "Reefer telemetry check passed."
+      },
+      {
+        "TimestampUtc": "2026-12-29T20:00:00Z",
+        "Location": "Chennai Port Terminal",
+        "Status": "Scheduled",
+        "Note": "Cleared hazardous-grade battery safety checklist."
+      }
+    ],
+    "SealNumber": "SL-88411",
+    "TemperatureC": 18.0
+  },
+  {
+    "ContainerId": "CLNK-551823",
+    "ManifestNo": "MNF-2612-1043",
+    "OriginWarehouse": "COK-08",
+    "DestinationWarehouse": "BOM-01",
+    "Carrier": "Maersk Coastal Feeder",
+    "CargoDescription": "Cold-Chain Pharmaceuticals & Vaccines",
+    "ContainerType": "40ft Reefer",
+    "WeightTons": 14.2,
+    "DockBay": "Bay R1",
+    "Priority": "Critical",
+    "Status": "At Customs",
+    "CurrentLocation": "JNPT Customs Bonded Zone 3",
+    "DispatchTimeUtc": "2026-12-27T11:30:00Z",
+    "EtaUtc": "2026-12-30T15:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T05:55:00Z",
+    "DispatcherName": "A. Menon",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T05:55:00Z",
+        "Location": "JNPT Customs Bonded Zone 3",
+        "Status": "At Customs",
+        "Note": "Temperature certificate uploaded; awaiting final inspector sign-off."
+      },
+      {
+        "TimestampUtc": "2026-12-29T16:40:00Z",
+        "Location": "Mumbai JNPT Port",
+        "Status": "In Transit",
+        "Note": "Vessel berthed and container offloaded to cold bay."
+      },
+      {
+        "TimestampUtc": "2026-12-27T11:30:00Z",
+        "Location": "Kochi Vallarpadam Hub",
+        "Status": "Scheduled",
+        "Note": "Reefer unit set to 4.0C and dispatched via coastal feeder."
+      }
+    ],
+    "SealNumber": "SL-88412",
+    "CustomerEmail": "user@cargolink.local",
+    "ReceiverName": "Ananya Verma",
+    "TemperatureC": 3.8
+  },
+  {
+    "ContainerId": "CLNK-610492",
+    "ManifestNo": "MNF-2612-1044",
+    "OriginWarehouse": "DEL-02",
+    "DestinationWarehouse": "CCU-05",
+    "Carrier": "CONCOR Express",
+    "CargoDescription": "Consumer Apparel & Retail Cartons",
+    "ContainerType": "40ft High Cube",
+    "WeightTons": 19.6,
+    "DockBay": "Bay D6",
+    "Priority": "Standard",
+    "Status": "Delayed",
+    "CurrentLocation": "Kanpur Rail Junction, UP",
+    "DispatchTimeUtc": "2026-12-28T06:00:00Z",
+    "EtaUtc": "2026-12-31T08:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T06:10:00Z",
+    "DispatcherName": "V. Kulkarni",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T06:10:00Z",
+        "Location": "Kanpur Rail Junction, UP",
+        "Status": "Delayed",
+        "Note": "Dense winter fog advisory; rail corridor speed restricted (+4 hr ETA impact)."
+      },
+      {
+        "TimestampUtc": "2026-12-29T04:20:00Z",
+        "Location": "Aligarh Freight Siding",
+        "Status": "In Transit",
+        "Note": "Departed siding after routine axle check."
+      },
+      {
+        "TimestampUtc": "2026-12-28T06:00:00Z",
+        "Location": "Delhi NCR Inland Depot",
+        "Status": "Scheduled",
+        "Note": "Dispatched from Bay D6."
+      }
+    ],
+    "SealNumber": "SL-88413"
+  },
+  {
+    "ContainerId": "CLNK-304815",
+    "ManifestNo": "MNF-2612-1045",
+    "OriginWarehouse": "HYD-06",
+    "DestinationWarehouse": "MAA-03",
+    "Carrier": "Delhivery Surface Line",
+    "CargoDescription": "Precision Medical Imaging Devices",
+    "ContainerType": "20ft Dry",
+    "WeightTons": 9.8,
+    "DockBay": "Bay A3",
+    "Priority": "Express",
+    "Status": "Delivered",
+    "CurrentLocation": "Chennai Port Terminal",
+    "DispatchTimeUtc": "2026-12-28T13:00:00Z",
+    "EtaUtc": "2026-12-29T18:00:00Z",
+    "LastUpdatedUtc": "2026-12-29T17:42:00Z",
+    "DispatcherName": "S. Reddy",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-29T17:42:00Z",
+        "Location": "Chennai Port Terminal",
+        "Status": "Delivered",
+        "Note": "POD signed by receiving supervisor P. Venkatesh (18 min early)."
+      },
+      {
+        "TimestampUtc": "2026-12-29T12:15:00Z",
+        "Location": "Nellore Bypass, AP",
+        "Status": "Out for Delivery",
+        "Note": "Final leg truck cleared Nellore toll."
+      },
+      {
+        "TimestampUtc": "2026-12-28T13:00:00Z",
+        "Location": "Hyderabad Shamshabad Cargo",
+        "Status": "Scheduled",
+        "Note": "Shock-sensor seal armed before departure."
+      }
+    ],
+    "SealNumber": "SL-88414",
+    "CustomerEmail": "user@cargolink.local",
+    "ReceiverName": "Ananya Verma",
+    "PodSignedBy": "P. Venkatesh (Receiving Lead)",
+    "PodDeliveredAtUtc": "2026-12-29T17:42:00Z",
+    "PodNote": "Full cargo verified intact with matching seal."
+  },
+  {
+    "ContainerId": "CLNK-892341",
+    "ManifestNo": "MNF-2612-1046",
+    "OriginWarehouse": "AMD-07",
+    "DestinationWarehouse": "BOM-01",
+    "Carrier": "TCI Freight",
+    "CargoDescription": "Solar Inverter Assemblies & Switchgear",
+    "ContainerType": "20ft Dry",
+    "WeightTons": 12.5,
+    "DockBay": "Bay E2",
+    "Priority": "Standard",
+    "Status": "Scheduled",
+    "CurrentLocation": "Ahmedabad Sanand Park",
+    "DispatchTimeUtc": "2026-12-30T11:00:00Z",
+    "EtaUtc": "2026-12-31T06:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T06:00:00Z",
+    "DispatcherName": "M. Patel",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T06:00:00Z",
+        "Location": "Ahmedabad Sanand Park",
+        "Status": "Scheduled",
+        "Note": "Container staged at Bay E2; tractor unit assigned."
+      }
+    ],
+    "SealNumber": "SL-88415"
+  },
+  {
+    "ContainerId": "CLNK-447120",
+    "ManifestNo": "MNF-2612-1047",
+    "OriginWarehouse": "BLR-04",
+    "DestinationWarehouse": "HYD-06",
+    "Carrier": "Gati KWE Express",
+    "CargoDescription": "Aerospace Machined Components",
+    "ContainerType": "20ft Dry",
+    "WeightTons": 7.9,
+    "DockBay": "Bay A1",
+    "Priority": "Express",
+    "Status": "In Transit",
+    "CurrentLocation": "Anantapur NH-44 Checkpoint, AP",
+    "DispatchTimeUtc": "2026-12-30T01:30:00Z",
+    "EtaUtc": "2026-12-30T14:30:00Z",
+    "LastUpdatedUtc": "2026-12-30T06:35:00Z",
+    "DispatcherName": "D. Rao",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T06:35:00Z",
+        "Location": "Anantapur NH-44 Checkpoint, AP",
+        "Status": "In Transit",
+        "Note": "On schedule along NH-44 northbound."
+      },
+      {
+        "TimestampUtc": "2026-12-30T01:30:00Z",
+        "Location": "Bengaluru South Fulfillment",
+        "Status": "Scheduled",
+        "Note": "Priority cargo cleared gate inspection."
+      }
+    ],
+    "SealNumber": "SL-88416"
+  },
+  {
+    "ContainerId": "CLNK-918273",
+    "ManifestNo": "MNF-2612-1048",
+    "OriginWarehouse": "CCU-05",
+    "DestinationWarehouse": "MAA-03",
+    "Carrier": "Allcargo Coastal Line",
+    "CargoDescription": "Steel Fasteners & Heavy Hardware Pallets",
+    "ContainerType": "20ft Open Top",
+    "WeightTons": 24.1,
+    "DockBay": "Bay F4",
+    "Priority": "Standard",
+    "Status": "In Transit",
+    "CurrentLocation": "Visakhapatnam Coastal Waypoint",
+    "DispatchTimeUtc": "2026-12-28T17:00:00Z",
+    "EtaUtc": "2026-12-31T04:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T04:50:00Z",
+    "DispatcherName": "S. Banerjee",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T04:50:00Z",
+        "Location": "Visakhapatnam Coastal Waypoint",
+        "Status": "In Transit",
+        "Note": "Coastal barge cleared port transit lane."
+      },
+      {
+        "TimestampUtc": "2026-12-28T17:00:00Z",
+        "Location": "Kolkata Haldia Gateway",
+        "Status": "Scheduled",
+        "Note": "Open-top tarpaulin seal inspected and departed."
+      }
+    ],
+    "SealNumber": "SL-88417"
+  },
+  {
+    "ContainerId": "CLNK-128490",
+    "ManifestNo": "MNF-2612-1049",
+    "OriginWarehouse": "BOM-01",
+    "DestinationWarehouse": "AMD-07",
+    "Carrier": "VRL Logistics",
+    "CargoDescription": "Specialty Polymers & Packaging Resins",
+    "ContainerType": "40ft High Cube",
+    "WeightTons": 22.8,
+    "DockBay": "Bay B1",
+    "Priority": "Standard",
+    "Status": "Delivered",
+    "CurrentLocation": "Ahmedabad Sanand Park",
+    "DispatchTimeUtc": "2026-12-28T08:00:00Z",
+    "EtaUtc": "2026-12-29T07:00:00Z",
+    "LastUpdatedUtc": "2026-12-29T06:48:00Z",
+    "DispatcherName": "R. Sharma",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-29T06:48:00Z",
+        "Location": "Ahmedabad Sanand Park",
+        "Status": "Delivered",
+        "Note": "Unloaded cleanly at Bay E5; empty return scheduled."
+      },
+      {
+        "TimestampUtc": "2026-12-28T08:00:00Z",
+        "Location": "Mumbai JNPT Hub",
+        "Status": "Scheduled",
+        "Note": "Dispatched northbound on NH-48."
+      }
+    ],
+    "SealNumber": "SL-88418",
+    "PodSignedBy": "P. Venkatesh (Receiving Lead)",
+    "PodDeliveredAtUtc": "2026-12-29T06:48:00Z",
+    "PodNote": "Full cargo verified intact with matching seal."
+  },
+  {
+    "ContainerId": "CLNK-665301",
+    "ManifestNo": "MNF-2612-1050",
+    "OriginWarehouse": "DEL-02",
+    "DestinationWarehouse": "AMD-07",
+    "Carrier": "Rivigo Relay Freight",
+    "CargoDescription": "Data Center Cooling Units",
+    "ContainerType": "40ft High Cube",
+    "WeightTons": 16.3,
+    "DockBay": "Bay D2",
+    "Priority": "Express",
+    "Status": "Scheduled",
+    "CurrentLocation": "Delhi NCR Inland Depot",
+    "DispatchTimeUtc": "2026-12-30T14:00:00Z",
+    "EtaUtc": "2026-12-31T20:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T05:30:00Z",
+    "DispatcherName": "V. Kulkarni",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T05:30:00Z",
+        "Location": "Delhi NCR Inland Depot",
+        "Status": "Scheduled",
+        "Note": "Manifest finalized; relay driver assigned."
+      }
+    ],
+    "SealNumber": "SL-88419"
+  },
+  {
+    "ContainerId": "CLNK-203948",
+    "ManifestNo": "MNF-2612-1051",
+    "OriginWarehouse": "MAA-03",
+    "DestinationWarehouse": "COK-08",
+    "Carrier": "Safexpress Surface",
+    "CargoDescription": "Diagnostic Lab Reagents (Temp Controlled)",
+    "ContainerType": "40ft Reefer",
+    "WeightTons": 11.1,
+    "DockBay": "Bay C5",
+    "Priority": "Critical",
+    "Status": "In Transit",
+    "CurrentLocation": "Coimbatore Bypass, TN",
+    "DispatchTimeUtc": "2026-12-29T18:30:00Z",
+    "EtaUtc": "2026-12-30T12:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T06:40:00Z",
+    "DispatcherName": "K. Nair",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T06:40:00Z",
+        "Location": "Coimbatore Bypass, TN",
+        "Status": "In Transit",
+        "Note": "Cold-chain intact at 2.4C; entering Palakkad pass."
+      },
+      {
+        "TimestampUtc": "2026-12-29T18:30:00Z",
+        "Location": "Chennai Port Terminal",
+        "Status": "Scheduled",
+        "Note": "Priority clearance completed."
+      }
+    ],
+    "SealNumber": "SL-88420",
+    "TemperatureC": 3.8
+  },
+  {
+    "ContainerId": "CLNK-774512",
+    "ManifestNo": "MNF-2612-1052",
+    "OriginWarehouse": "BLR-04",
+    "DestinationWarehouse": "BOM-01",
+    "Carrier": "BlueDart Surface Prime",
+    "CargoDescription": "IoT Smart Metering Hardware",
+    "ContainerType": "20ft Dry",
+    "WeightTons": 8.6,
+    "DockBay": "Bay A4",
+    "Priority": "Standard",
+    "Status": "Out for Delivery",
+    "CurrentLocation": "Panvel Expressway Gate, MH",
+    "DispatchTimeUtc": "2026-12-29T07:00:00Z",
+    "EtaUtc": "2026-12-30T08:30:00Z",
+    "LastUpdatedUtc": "2026-12-30T06:50:00Z",
+    "DispatcherName": "D. Rao",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T06:50:00Z",
+        "Location": "Panvel Expressway Gate, MH",
+        "Status": "Out for Delivery",
+        "Note": "14 km from JNPT Hub receiving dock."
+      },
+      {
+        "TimestampUtc": "2026-12-29T22:10:00Z",
+        "Location": "Pune Wakad Crossdock",
+        "Status": "In Transit",
+        "Note": "Hub scan cleared."
+      }
+    ],
+    "SealNumber": "SL-88421"
+  },
+  {
+    "ContainerId": "CLNK-849102",
+    "ManifestNo": "MNF-2612-1053",
+    "OriginWarehouse": "HYD-06",
+    "DestinationWarehouse": "DEL-02",
+    "Carrier": "CONCOR Rail Link",
+    "CargoDescription": "Bulk Pharmaceutical Formulations",
+    "ContainerType": "40ft Reefer",
+    "WeightTons": 17.5,
+    "DockBay": "Bay H2",
+    "Priority": "Express",
+    "Status": "At Customs",
+    "CurrentLocation": "Tughlakabad ICD Clearance Yard",
+    "DispatchTimeUtc": "2026-12-27T19:00:00Z",
+    "EtaUtc": "2026-12-30T16:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T05:15:00Z",
+    "DispatcherName": "S. Reddy",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T05:15:00Z",
+        "Location": "Tughlakabad ICD Clearance Yard",
+        "Status": "At Customs",
+        "Note": "Pending GST e-Waybill re-validation scan."
+      },
+      {
+        "TimestampUtc": "2026-12-29T13:00:00Z",
+        "Location": "Nagpur Multi-Modal Hub",
+        "Status": "In Transit",
+        "Note": "Cleared central hub junction."
+      }
+    ],
+    "SealNumber": "SL-88422",
+    "TemperatureC": 3.8
+  },
+  {
+    "ContainerId": "CLNK-512094",
+    "ManifestNo": "MNF-2612-1054",
+    "OriginWarehouse": "CCU-05",
+    "DestinationWarehouse": "HYD-06",
+    "Carrier": "TCI Freight",
+    "CargoDescription": "Industrial Pumps & Valve Assemblies",
+    "ContainerType": "20ft Open Top",
+    "WeightTons": 20.3,
+    "DockBay": "Bay F1",
+    "Priority": "Standard",
+    "Status": "Delayed",
+    "CurrentLocation": "Cuttack NH-16 Service Depot, OD",
+    "DispatchTimeUtc": "2026-12-28T10:00:00Z",
+    "EtaUtc": "2026-12-31T02:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T04:10:00Z",
+    "DispatcherName": "S. Banerjee",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T04:10:00Z",
+        "Location": "Cuttack NH-16 Service Depot, OD",
+        "Status": "Delayed",
+        "Note": "Tire replacement completed; awaiting convoy escort release (+6 hr ETA)."
+      },
+      {
+        "TimestampUtc": "2026-12-28T10:00:00Z",
+        "Location": "Kolkata Haldia Gateway",
+        "Status": "Scheduled",
+        "Note": "Flatbed-container combo departed Bay F1."
+      }
+    ],
+    "SealNumber": "SL-88423"
+  },
+  {
+    "ContainerId": "CLNK-371845",
+    "ManifestNo": "MNF-2612-1055",
+    "OriginWarehouse": "AMD-07",
+    "DestinationWarehouse": "BLR-04",
+    "Carrier": "Delhivery Surface Line",
+    "CargoDescription": "Precision CNC Tooling & Spares",
+    "ContainerType": "20ft Dry",
+    "WeightTons": 10.4,
+    "DockBay": "Bay E1",
+    "Priority": "Standard",
+    "Status": "Delivered",
+    "CurrentLocation": "Bengaluru South Fulfillment",
+    "DispatchTimeUtc": "2026-12-27T09:00:00Z",
+    "EtaUtc": "2026-12-29T11:00:00Z",
+    "LastUpdatedUtc": "2026-12-29T10:25:00Z",
+    "DispatcherName": "M. Patel",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-29T10:25:00Z",
+        "Location": "Bengaluru South Fulfillment",
+        "Status": "Delivered",
+        "Note": "Signed delivery receipt archived."
+      }
+    ],
+    "SealNumber": "SL-88424",
+    "PodSignedBy": "P. Venkatesh (Receiving Lead)",
+    "PodDeliveredAtUtc": "2026-12-29T10:25:00Z",
+    "PodNote": "Full cargo verified intact with matching seal."
+  },
+  {
+    "ContainerId": "CLNK-993016",
+    "ManifestNo": "MNF-2612-1056",
+    "OriginWarehouse": "COK-08",
+    "DestinationWarehouse": "CCU-05",
+    "Carrier": "Maersk Coastal Feeder",
+    "CargoDescription": "Export Spice & Coffee Bean Pallets",
+    "ContainerType": "40ft High Cube",
+    "WeightTons": 19.1,
+    "DockBay": "Bay K2",
+    "Priority": "Standard",
+    "Status": "Scheduled",
+    "CurrentLocation": "Kochi Vallarpadam Hub",
+    "DispatchTimeUtc": "2026-12-30T18:00:00Z",
+    "EtaUtc": "2027-01-03T10:00:00Z",
+    "LastUpdatedUtc": "2026-12-30T03:50:00Z",
+    "DispatcherName": "A. Menon",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T03:50:00Z",
+        "Location": "Kochi Vallarpadam Hub",
+        "Status": "Scheduled",
+        "Note": "Fumigation certificate approved; awaiting berth window."
+      }
+    ],
+    "SealNumber": "SL-88425"
+  },
+  {
+    "ContainerId": "CLNK-624189",
+    "ManifestNo": "MNF-2612-1057",
+    "OriginWarehouse": "BOM-01",
+    "DestinationWarehouse": "HYD-06",
+    "Carrier": "Mahindra Logistics Fleet",
+    "CargoDescription": "Retail FMCG Dry Goods",
+    "ContainerType": "40ft High Cube",
+    "WeightTons": 23.0,
+    "DockBay": "Bay B3",
+    "Priority": "Standard",
+    "Status": "Delivered",
+    "CurrentLocation": "Hyderabad Shamshabad Cargo",
+    "DispatchTimeUtc": "2026-12-28T05:00:00Z",
+    "EtaUtc": "2026-12-29T04:00:00Z",
+    "LastUpdatedUtc": "2026-12-29T03:55:00Z",
+    "DispatcherName": "R. Sharma",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-29T03:55:00Z",
+        "Location": "Hyderabad Shamshabad Cargo",
+        "Status": "Delivered",
+        "Note": "Full pallet count verified at Dock H1."
+      }
+    ],
+    "SealNumber": "SL-88426",
+    "PodSignedBy": "P. Venkatesh (Receiving Lead)",
+    "PodDeliveredAtUtc": "2026-12-29T03:55:00Z",
+    "PodNote": "Full cargo verified intact with matching seal."
+  },
+  {
+    "ContainerId": "CLNK-408521",
+    "ManifestNo": "MNF-2612-1058",
+    "OriginWarehouse": "DEL-02",
+    "DestinationWarehouse": "BLR-04",
+    "Carrier": "BlueDart Freight Rail",
+    "CargoDescription": "Telecom 5G Base Station Hardware",
+    "ContainerType": "40ft High Cube",
+    "WeightTons": 15.9,
+    "DockBay": "Bay D5",
+    "Priority": "Critical",
+    "Status": "In Transit",
+    "CurrentLocation": "Bhopal Freight Bypass, MP",
+    "DispatchTimeUtc": "2026-12-29T10:00:00Z",
+    "EtaUtc": "2026-12-31T05:30:00Z",
+    "LastUpdatedUtc": "2026-12-30T06:15:00Z",
+    "DispatcherName": "V. Kulkarni",
+    "Events": [
+      {
+        "TimestampUtc": "2026-12-30T06:15:00Z",
+        "Location": "Bhopal Freight Bypass, MP",
+        "Status": "In Transit",
+        "Note": "Express rake on green corridor; no delays reported."
+      },
+      {
+        "TimestampUtc": "2026-12-29T10:00:00Z",
+        "Location": "Delhi NCR Inland Depot",
+        "Status": "Scheduled",
+        "Note": "Priority dispatch cleared by Operations Lead."
+      }
+    ],
+    "SealNumber": "SL-88427"
+  }
+]

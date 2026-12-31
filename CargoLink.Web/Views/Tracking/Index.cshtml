@@ -1,0 +1,124 @@
+@model CargoLink.Web.Models.LiveTrackingViewModel
+@using Newtonsoft.Json
+@{
+    ViewBag.Title = "Live Tracking";
+    string markersJson = JsonConvert.SerializeObject(Model.Markers);
+    string whJson = JsonConvert.SerializeObject(Model.Warehouses);
+}
+@section head {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+
+<div class="cl-page-bar">
+    <div>
+        <div class="cl-eyebrow-app mb-1">Geospatial Console</div>
+        <h1 class="h3 fw-bold mb-1">Live Tracking Console</h1>
+        <p class="small text-muted mb-0">Select any container to inspect its route &middot; <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Simulated Tracking (Demo Mode)</span></p>
+    </div>
+    <div style="max-width:300px;width:100%;">
+        <input id="trkSearch" type="text" value="@Model.SearchQuery" class="form-control form-control-sm cl-mono" placeholder="Search Container / Shipment / Ref..." />
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="cl-card overflow-hidden">
+            <div id="liveTrackMap" style="height:560px;width:100%;"></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="cl-card p-3 mb-3" id="trkSidePanel">
+            <div class="text-muted small">Select a shipment marker or list item to inspect live details.</div>
+        </div>
+        <div class="cl-card p-2" style="max-height:330px;overflow-y:auto;">
+            <div id="trkList" class="vstack gap-1"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (function () {
+            var markers = @Html.Raw(markersJson);
+            var hubs = @Html.Raw(whJson);
+            var initialSel = "@Model.SelectedId";
+
+            var map = L.map("liveTrackMap").setView([20.5, 78.9], 5);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
+
+            hubs.forEach(function (h) {
+                L.circleMarker([h.Latitude, h.Longitude], { radius: 5, fillColor: "#0F172A", color: "#22D3EE", weight: 2, fillOpacity: 0.9 })
+                    .addTo(map)
+                    .bindTooltip(h.Code + " \u00B7 " + h.City);
+            });
+
+            var routeLayer = L.layerGroup().addTo(map);
+            var pinMap = {};
+
+            function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+
+            function selectItem(m) {
+                if (!m) return;
+                routeLayer.clearLayers();
+                var o = [m.OriginLat, m.OriginLng], d = [m.DestLat, m.DestLng], c = [m.SimLat, m.SimLng];
+                L.polyline([o, d], { color: "#2563EB", weight: 3, dashArray: "7,8", opacity: 0.7 }).addTo(routeLayer);
+                L.polyline([o, c], { color: "#22D3EE", weight: 4.5 }).addTo(routeLayer);
+                L.circleMarker(o, { radius: 7, fillColor: "#2563EB", color: "#fff", weight: 2, fillOpacity: 1 }).addTo(routeLayer);
+                L.circleMarker(d, { radius: 7, fillColor: "#16A34A", color: "#fff", weight: 2, fillOpacity: 1 }).addTo(routeLayer);
+                map.fitBounds([o, d], { padding: [50, 50] });
+
+                var panel = document.getElementById("trkSidePanel");
+                var barCls = m.Status === "Delayed" ? "is-delayed" : (m.Status === "Delivered" ? "is-delivered" : "");
+                panel.innerHTML =
+                    '<div class="d-flex justify-content-between align-items-start mb-2">' +
+                        '<div><div class="cl-mono fw-bold fs-5">' + esc(m.ContainerId) + '</div><div class="small text-muted cl-mono">' + esc(m.ShipmentId) + ' \u00B7 ' + esc(m.ManifestNo) + '</div></div>' +
+                        '<span class="badge bg-primary">' + esc(m.Status) + '</span>' +
+                    '</div>' +
+                    '<div class="small mb-2"><strong>' + esc(m.OriginCode) + '</strong> &rarr; <strong>' + esc(m.DestCode) + '</strong> &middot; ' + esc(m.Location) + '</div>' +
+                    '<div class="cl-progress mb-2"><div class="cl-progress-bar ' + barCls + '" style="width:' + m.Progress + '%"></div></div>' +
+                    '<div class="row g-2 small text-muted mb-3">' +
+                        '<div class="col-6">Driver: <strong class="text-dark">' + esc(m.Driver) + '</strong></div>' +
+                        '<div class="col-6 text-end">ETA: <strong class="cl-mono text-dark">' + esc(m.EtaLabel) + '</strong></div>' +
+                    '</div>' +
+                    '<div class="d-flex gap-2">' +
+                        '<a href="@Url.Action("Details", "Shipments")?id=' + encodeURIComponent(m.ContainerId) + '" class="btn btn-sm btn-primary flex-grow-1">Open Details</a>' +
+                        '<a href="@Url.Action("Index", "Track")?q=' + encodeURIComponent(m.ContainerId) + '" target="_blank" class="btn btn-sm btn-outline-secondary">Public View</a>' +
+                    '</div>' +
+                    '<div class="text-muted mt-2" style="font-size:0.7rem;"><i class="bi bi-info-circle me-1"></i>Simulated coordinates (' + m.SimLat + ', ' + m.SimLng + ')</div>';
+            }
+
+            markers.forEach(function (m) {
+                var mk = L.circleMarker([m.SimLat, m.SimLng], {
+                    radius: 8,
+                    fillColor: m.Status === "Delayed" ? "#EF4444" : (m.Status === "Delivered" ? "#16A34A" : "#22D3EE"),
+                    color: "#0B1221", weight: 2.5, fillOpacity: 0.96
+                }).addTo(map);
+                mk.on("click", function () { selectItem(m); });
+                pinMap[m.ContainerId] = m;
+            });
+
+            function renderList(filter) {
+                var f = (filter || "").trim().toLowerCase();
+                var listEl = document.getElementById("trkList");
+                var items = markers.filter(function (m) {
+                    return !f || (m.ContainerId + " " + m.ShipmentId + " " + m.ManifestNo + " " + m.OriginCode + " " + m.DestCode + " " + m.Location).toLowerCase().indexOf(f) !== -1;
+                });
+                listEl.innerHTML = items.map(function (m) {
+                    return '<button type="button" class="btn btn-sm text-start p-2 rounded-3 border-0 d-flex justify-content-between align-items-center" style="background:var(--app-surface-2);color:var(--app-text);" data-pick="' + esc(m.ContainerId) + '">' +
+                        '<div><div class="cl-mono fw-bold small">' + esc(m.ContainerId) + '</div><div class="text-muted" style="font-size:0.72rem;">' + esc(m.OriginCode) + ' &rarr; ' + esc(m.DestCode) + '</div></div>' +
+                        '<span class="small fw-semibold">' + esc(m.Status) + '</span></button>';
+                }).join("") || '<div class="p-3 small text-muted text-center">No matching shipments.</div>';
+
+                listEl.querySelectorAll("[data-pick]").forEach(function (b) {
+                    b.onclick = function () { selectItem(pinMap[b.getAttribute("data-pick")]); };
+                });
+            }
+
+            document.getElementById("trkSearch").addEventListener("input", function (e) { renderList(e.target.value); });
+            renderList(document.getElementById("trkSearch").value);
+            if (initialSel && pinMap[initialSel]) selectItem(pinMap[initialSel]);
+            else if (markers.length > 0) selectItem(markers[0]);
+        })();
+    </script>
+}

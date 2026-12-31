@@ -1,0 +1,217 @@
+@model CargoLink.Web.Models.SettingsViewModel
+@{
+    ViewBag.Title = "Settings & Governance";
+    string tab = Model.ActiveTab ?? "profile";
+    bool isAdmin = User.IsInRole(CargoLinkRoles.Administrator);
+    bool isMgr = isAdmin || User.IsInRole(CargoLinkRoles.LogisticsManager);
+}
+
+<div class="cl-page-bar">
+    <div>
+        <div class="cl-eyebrow-app mb-1">Governance</div>
+        <h1 class="h3 fw-bold mb-1">Settings &amp; Administration</h1>
+        <p class="small text-muted mb-0">Account preferences, 5-role RBAC users, fleet assets, audit logs, and integration boundaries.</p>
+    </div>
+</div>
+
+<ul class="nav cl-seg-tabs mb-4">
+    <li class="nav-item"><a class="nav-link @(tab == "profile" ? "active" : "")" href="@Url.Action("Index", "Settings", new { tab = "profile" })"><i class="bi bi-person me-1"></i>Profile &amp; Password</a></li>
+    @if (isMgr)
+    {
+        <li class="nav-item"><a class="nav-link @(tab == "fleet" ? "active" : "")" href="@Url.Action("Index", "Settings", new { tab = "fleet" })"><i class="bi bi-truck me-1"></i>Fleet &amp; Drivers</a></li>
+    }
+    @if (isAdmin)
+    {
+        <li class="nav-item"><a class="nav-link @(tab == "users" ? "active" : "")" href="@Url.Action("Index", "Settings", new { tab = "users" })"><i class="bi bi-shield-lock me-1"></i>Users &amp; Roles</a></li>
+        <li class="nav-item"><a class="nav-link @(tab == "audit" ? "active" : "")" href="@Url.Action("Index", "Settings", new { tab = "audit" })"><i class="bi bi-journal-text me-1"></i>Audit Log</a></li>
+    }
+    <li class="nav-item"><a class="nav-link @(tab == "system" ? "active" : "")" href="@Url.Action("Index", "Settings", new { tab = "system" })"><i class="bi bi-cpu me-1"></i>Integrations</a></li>
+</ul>
+
+@if (tab == "users" && isAdmin)
+{
+    <div class="cl-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table cl-table mb-0">
+                <thead><tr><th>User</th><th>Role &amp; Status</th><th>Last Login</th><th class="text-end">Security</th></tr></thead>
+                <tbody>
+                    @foreach (AppUser u in Model.Users)
+                    {
+                        <tr>
+                            <td><div class="fw-semibold">@u.FullName</div><div class="cl-mono small text-muted">@u.Email</div></td>
+                            <td>
+                                @using (Html.BeginForm("UpdateUserAccess", "Settings", FormMethod.Post, new { @class = "d-flex flex-wrap gap-2 align-items-center" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <select name="role" class="form-select form-select-sm" style="width:165px;">
+                                        @foreach (string r in CargoLinkRoles.All)
+                                        {
+                                            <option value="@r" selected="@(u.Role == r ? "selected" : null)">@CargoLinkRoles.GetDisplayLabel(r)</option>
+                                        }
+                                    </select>
+                                    <div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" name="isActive" value="true" checked="@(u.IsActive ? "checked" : null)" /></div>
+                                    <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                }
+                            </td>
+                            <td class="cl-mono small text-muted">@(u.LastLoginUtc.HasValue ? u.LastLoginUtc.Value.ToString("dd MMM, HH:mm") : "Never")</td>
+                            <td class="text-end text-nowrap">
+                                @using (Html.BeginForm("ResetPassword", "Settings", FormMethod.Post, new { @class = "d-inline-flex gap-1 me-1" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <input type="password" name="tempPassword" placeholder="New 8+ pass" minlength="8" class="form-control form-control-sm" style="width:110px;" required="required" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning"><i class="bi bi-key"></i></button>
+                                }
+                                @using (Html.BeginForm("DeleteUser", "Settings", FormMethod.Post, new { @class = "d-inline", onsubmit = "return confirm('Delete " + u.Email + "?');" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else if (tab == "fleet" && isMgr)
+{
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="cl-card p-4">
+                <h6 class="fw-bold mb-3">Drivers (@Model.Drivers.Count)</h6>
+                <div class="vstack gap-2 mb-3">
+                    @foreach (Driver d in Model.Drivers)
+                    {
+                        <div class="p-2 px-3 border rounded-3 d-flex justify-content-between small" style="background:var(--app-surface-2);">
+                            <div><strong>@d.FullName</strong> &middot; <span class="cl-mono text-muted">@d.LicenseNo</span></div>
+                            <span class="badge bg-primary bg-opacity-10 text-primary">@d.Status</span>
+                        </div>
+                    }
+                </div>
+                @using (Html.BeginForm("AddDriver", "Settings", FormMethod.Post, new { @class = "row g-2" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="col-6"><input type="text" name="fullName" class="form-control form-control-sm" placeholder="Full name" required="required" /></div>
+                    <div class="col-6"><input type="text" name="licenseNo" class="form-control form-control-sm cl-mono" placeholder="License No." required="required" /></div>
+                    <div class="col-5"><input type="text" name="phone" class="form-control form-control-sm" placeholder="Phone" /></div>
+                    <div class="col-4"><input type="text" name="assignedWarehouse" class="form-control form-control-sm cl-mono" placeholder="BOM-01" /></div>
+                    <div class="col-3"><button type="submit" class="btn btn-sm btn-primary w-100">Add</button></div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="cl-card p-4">
+                <h6 class="fw-bold mb-3">Vehicles (@Model.Vehicles.Count)</h6>
+                <div class="vstack gap-2 mb-3">
+                    @foreach (Vehicle v in Model.Vehicles)
+                    {
+                        <div class="p-2 px-3 border rounded-3 d-flex justify-content-between small" style="background:var(--app-surface-2);">
+                            <div><strong class="cl-mono">@v.RegistrationNo</strong> &middot; @v.Type (@v.CapacityTons MT)</div>
+                            <span class="badge bg-success bg-opacity-10 text-success">@v.Status</span>
+                        </div>
+                    }
+                </div>
+                @using (Html.BeginForm("AddVehicle", "Settings", FormMethod.Post, new { @class = "row g-2" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="col-4"><input type="text" name="registrationNo" class="form-control form-control-sm cl-mono" placeholder="MH-04-CL-..." required="required" /></div>
+                    <div class="col-4"><input type="text" name="type" class="form-control form-control-sm" placeholder="Heavy Truck" required="required" /></div>
+                    <div class="col-2"><input type="number" step="0.5" name="capacityTons" class="form-control form-control-sm" value="24" /></div>
+                    <div class="col-2"><button type="submit" class="btn btn-sm btn-primary w-100">Add</button></div>
+                }
+            </div>
+        </div>
+    </div>
+}
+else if (tab == "audit" && isAdmin)
+{
+    <div class="cl-card overflow-hidden">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center"><span class="fw-bold">Security Audit Trail</span><a href="@Url.Action("AuditCsv", "Reports")" class="btn btn-sm btn-outline-primary">CSV</a></div>
+        <div class="table-responsive">
+            <table class="table cl-table mb-0">
+                <thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+                <tbody>
+                    @foreach (AuditEntry e in Model.AuditLogs)
+                    {
+                        <tr>
+                            <td class="cl-mono small text-muted">@e.TimestampUtc.ToString("dd MMM, HH:mm:ss")</td>
+                            <td class="small"><strong>@e.ActorEmail</strong><div class="text-muted" style="font-size:0.7rem;">@e.ActorRole</div></td>
+                            <td class="small fw-semibold">@e.Action</td>
+                            <td class="cl-mono small">@e.Target</td>
+                            <td class="small text-muted">@e.Details</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else if (tab == "system")
+{
+    <div class="cl-card p-4">
+        <h5 class="fw-bold mb-3">Integration Boundaries &amp; Hosting Status</h5>
+        <div class="vstack gap-3 small">
+            <div class="p-3 border rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <strong>Database Engine (Azure SQL Ready)</strong>
+                    <div class="text-muted">Idempotent 13-table schema at <code class="cl-mono">Data/CargoLinkSqlSchema.sql</code> &middot; auto-bootstraps &amp; seeds when <code class="cl-mono">CargoLinkDb</code> connection string is set.</div>
+                    @if (!string.IsNullOrEmpty(Model.SqlError))
+                    {
+                        <div class="small text-warning mt-1"><i class="bi bi-exclamation-triangle me-1"></i>@Model.SqlError</div>
+                    }
+                </div>
+                <span class="badge @(Model.SqlActive ? "bg-success" : (Model.SqlConfigured ? "bg-danger" : "bg-warning text-dark"))">@(Model.StorageLabel ?? (Model.SqlConfigured ? "SQL Configured" : "Persistent App_Data JSON"))</span>
+            </div>
+            <div class="p-3 border rounded-3 d-flex justify-content-between align-items-center">
+                <div><strong>Live GPS / Carrier Telematics</strong><div class="text-muted">Currently uses <code class="cl-mono">TrackingSimulationService</code> for corridor interpolation. Connect a real GPS provider API to replace demo markers.</div></div>
+                <span class="badge bg-info text-dark">Simulated (Demo)</span>
+            </div>
+            <div class="p-3 border rounded-3 d-flex justify-content-between align-items-center">
+                <div><strong>Runtime &amp; Security</strong><div class="text-muted">ASP.NET MVC 5.3 on .NET Framework 4.8 &middot; PBKDF2-SHA256 &middot; HttpOnly SameSite cookies &middot; Login throttling.</div></div>
+                <span class="badge bg-success">Hardened</span>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="cl-card p-4">
+                <h6 class="fw-bold mb-3">Profile Information</h6>
+                @{
+                    string cuEmail = Model.CurrentUser != null ? (Model.CurrentUser.Email ?? "") : "";
+                    string cuName = Model.CurrentUser != null ? (Model.CurrentUser.FullName ?? "") : "";
+                    string cuCompany = Model.CurrentUser != null ? (Model.CurrentUser.Company ?? "") : "";
+                    string cuPhone = Model.CurrentUser != null ? (Model.CurrentUser.Phone ?? "") : "";
+                }
+                @using (Html.BeginForm("UpdateProfile", "Settings", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="mb-2"><label class="form-label small fw-semibold">Email</label><input type="text" class="form-control cl-mono" value="@cuEmail" readonly="readonly" /></div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">Full Name</label><input type="text" name="fullName" class="form-control" value="@cuName" required="required" /></div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">Company</label><input type="text" name="company" class="form-control" value="@cuCompany" /></div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Phone</label><input type="text" name="phone" class="form-control" value="@cuPhone" /></div>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="cl-card p-4">
+                <h6 class="fw-bold mb-3">Change Password</h6>
+                @using (Html.BeginForm("ChangePassword", "Settings", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="mb-2"><label class="form-label small fw-semibold">Current Password</label><input type="password" name="currentPassword" class="form-control" required="required" /></div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">New Password (8+ chars)</label><input type="password" name="newPassword" class="form-control" minlength="8" required="required" /></div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Confirm New Password</label><input type="password" name="confirmNewPassword" class="form-control" minlength="8" required="required" /></div>
+                    <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+                }
+            </div>
+        </div>
+    </div>
+}

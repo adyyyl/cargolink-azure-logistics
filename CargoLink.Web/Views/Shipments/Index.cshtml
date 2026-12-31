@@ -1,0 +1,129 @@
+@model CargoLink.Web.Models.ShipmentListViewModel
+@{
+    ViewBag.Title = "Shipments";
+    bool canCreate = User.IsInRole(CargoLinkRoles.Administrator) || User.IsInRole(CargoLinkRoles.LogisticsManager) || User.IsInRole(CargoLinkRoles.Dispatcher);
+    bool canArchive = User.IsInRole(CargoLinkRoles.Administrator) || User.IsInRole(CargoLinkRoles.LogisticsManager);
+    bool canDelete = User.IsInRole(CargoLinkRoles.Administrator);
+}
+
+<div class="cl-page-bar">
+    <div>
+        <div class="cl-eyebrow-app mb-1">Logistics Operations</div>
+        <h1 class="h3 fw-bold mb-1">Shipment Management</h1>
+        <p class="small text-muted mb-0">@Model.TotalItems @(Model.ShowArchived ? "archived" : "active") shipments &middot; Page @Model.Page of @Model.TotalPages</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="@Url.Action("Index", "Shipments", new { archived = !Model.ShowArchived })" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-archive me-1"></i>@(Model.ShowArchived ? "View Active" : "View Archive")
+        </a>
+        <a href="@Url.Action("ShipmentsCsv", "Reports")" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>CSV</a>
+        @if (canCreate)
+        {
+            <a href="@Url.Action("Create", "Shipments")" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Create Shipment</a>
+        }
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="cl-card p-3 mb-4">
+    <form method="get" action="@Url.Action("Index", "Shipments")" class="row g-2 align-items-end">
+        <input type="hidden" name="archived" value="@Model.ShowArchived.ToString().ToLowerInvariant()" />
+        <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Search</label><input type="text" name="q" value="@Model.Search" class="form-control form-control-sm" placeholder="ID, container, customer, carrier..." /></div>
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Warehouse</label><select name="warehouse" class="form-select form-select-sm"><option value="">All Hubs</option>@foreach (Warehouse w in Model.Warehouses) { <option value="@w.Code" selected="@(Model.Warehouse == w.Code ? "selected" : null)">@w.Code &middot; @w.City</option> }</select></div>
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Status</label><select name="status" class="form-select form-select-sm"><option value="">All Statuses</option>@foreach (string st in ShipmentStatuses.All) { <option value="@st" selected="@(Model.Status == st ? "selected" : null)">@st</option> }</select></div>
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold mb-1">Priority</label><select name="priority" class="form-select form-select-sm"><option value="">All</option>@foreach (string pr in ShipmentStatuses.Priorities) { <option value="@pr" selected="@(Model.Priority == pr ? "selected" : null)">@pr</option> }</select></div>
+        <div class="col-6 col-md-1"><label class="form-label small fw-semibold mb-1">Sort</label><select name="sort" class="form-select form-select-sm"><option value="updated" selected="@(Model.SortBy == "updated" ? "selected" : null)">Latest</option><option value="eta" selected="@(Model.SortBy == "eta" ? "selected" : null)">ETA</option><option value="container" selected="@(Model.SortBy == "container" ? "selected" : null)">ID</option><option value="priority" selected="@(Model.SortBy == "priority" ? "selected" : null)">Priority</option></select></div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Apply</button>
+            <a href="@Url.Action("Index", "Shipments")" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="cl-card overflow-hidden">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            <div class="fw-bold">No shipments match your filters.</div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table cl-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Shipment / Container</th>
+                        <th>Customer</th>
+                        <th>Route</th>
+                        <th>Driver &amp; Vehicle</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>ETA (UTC)</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (Shipment s in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a href="@Url.Action("Details", "Shipments", new { id = s.ContainerId })" class="cl-mono fw-bold text-decoration-none">@s.ContainerId</a>
+                                <div class="text-muted cl-mono" style="font-size:0.72rem;">@s.ShipmentId &middot; @s.ManifestNo</div>
+                            </td>
+                            <td class="small">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="cl-avatar-sm">@(string.IsNullOrWhiteSpace(s.CustomerName) ? "CL" : s.CustomerName.Substring(0, Math.Min(2, s.CustomerName.Length)).ToUpperInvariant())</span>
+                                    <span>@s.CustomerName</span>
+                                </div>
+                            </td>
+                            <td><span class="cl-route-chip">@s.OriginWarehouse <i class="bi bi-arrow-right text-muted"></i> @s.DestinationWarehouse</span></td>
+                            <td class="small text-muted"><div>@s.AssignedDriver</div><div class="cl-mono" style="font-size:0.72rem;">@s.VehicleDetails</div></td>
+                            <td><span class="cl-priority-@s.Priority.ToLowerInvariant()">@s.Priority</span></td>
+                            <td>@Html.Partial("_StatusBadge", s.Status)</td>
+                            <td class="cl-mono small text-muted">@s.EtaUtc.ToString("dd MMM, HH:mm")</td>
+                            <td class="text-end text-nowrap">
+                                <a href="@Url.Action("Details", "Shipments", new { id = s.ContainerId })" class="btn btn-sm btn-outline-primary me-1" title="Details"><i class="bi bi-eye"></i></a>
+                                <a href="@Url.Action("Label", "Shipments", new { id = s.ContainerId })" target="_blank" class="btn btn-sm btn-outline-secondary me-1" title="Waybill"><i class="bi bi-printer"></i></a>
+                                @if (canArchive)
+                                {
+                                    using (Html.BeginForm("Archive", "Shipments", new { id = s.ContainerId, archive = !s.IsArchived }, FormMethod.Post, new { @class = "d-inline me-1" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="@(s.IsArchived ? "Restore" : "Archive")"><i class="bi @(s.IsArchived ? "bi-arrow-counterclockwise" : "bi-archive")"></i></button>
+                                    }
+                                }
+                                @if (canDelete)
+                                {
+                                    using (Html.BeginForm("Delete", "Shipments", new { id = s.ContainerId }, FormMethod.Post, new { @class = "d-inline", onsubmit = "return confirm('Permanently delete " + s.ContainerId + "?');" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination -->
+        if (Model.TotalPages > 1)
+        {
+            <div class="p-3 border-top d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Showing @Model.Items.Count of @Model.TotalItems</span>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        @for (int p = 1; p <= Model.TotalPages; p++)
+                        {
+                            <li class="page-item @(p == Model.Page ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", "Shipments", new { q = Model.Search, warehouse = Model.Warehouse, status = Model.Status, priority = Model.Priority, sort = Model.SortBy, archived = Model.ShowArchived, page = p })">@p</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,63 @@
+@model CargoLink.Web.Models.LoginViewModel
+@{
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+    ViewBag.Title = "Sign In";
+}
+<section style="padding:7.5rem 0 4rem;min-height:88vh;background:radial-gradient(ellipse 60% 50% at 25% 30%, rgba(37,99,235,0.22), transparent 60%), #080D1B;">
+    <div class="container">
+        <div class="cl-glass mx-auto overflow-hidden gsap-hero" style="max-width:980px;">
+            <div class="row g-0">
+                <div class="col-lg-5 p-4 p-lg-5" style="background:linear-gradient(155deg, rgba(37,99,235,0.22) 0%, rgba(8,13,27,0.92) 100%);border-right:1px solid rgba(148,163,184,0.14);">
+                    <div class="cl-pub-eyebrow mb-3">5-Role Enterprise RBAC</div>
+                    <h2 class="fw-bold mb-2">CargoLink Console</h2>
+                    <p class="small mb-4" style="color:#94A3B8;">Click any demo role below to pre-fill credentials and test backend-enforced permissions.</p>
+                    <div class="vstack gap-2">
+                        <button type="button" class="btn btn-sm cl-btn-ghost text-start d-flex justify-content-between py-2" data-fill-email="admin@cargolink.local" data-fill-pass="Admin@2026!">
+                            <span><i class="bi bi-shield-lock text-info me-2"></i>Administrator</span><span class="cl-mono small opacity-75">admin@@</span>
+                        </button>
+                        <button type="button" class="btn btn-sm cl-btn-ghost text-start d-flex justify-content-between py-2" data-fill-email="manager@cargolink.local" data-fill-pass="Manager@2026!">
+                            <span><i class="bi bi-briefcase text-primary me-2"></i>Logistics Manager</span><span class="cl-mono small opacity-75">manager@@</span>
+                        </button>
+                        <button type="button" class="btn btn-sm cl-btn-ghost text-start d-flex justify-content-between py-2" data-fill-email="dispatch@cargolink.local" data-fill-pass="Dispatch@2026!">
+                            <span><i class="bi bi-calendar2-week text-warning me-2"></i>Dispatcher</span><span class="cl-mono small opacity-75">dispatch@@</span>
+                        </button>
+                        <button type="button" class="btn btn-sm cl-btn-ghost text-start d-flex justify-content-between py-2" data-fill-email="warehouse@cargolink.local" data-fill-pass="Warehouse@2026!">
+                            <span><i class="bi bi-building text-info me-2"></i>Warehouse Operator</span><span class="cl-mono small opacity-75">warehouse@@</span>
+                        </button>
+                        <button type="button" class="btn btn-sm cl-btn-ghost text-start d-flex justify-content-between py-2" data-fill-email="viewer@cargolink.local" data-fill-pass="Viewer@2026!">
+                            <span><i class="bi bi-eye text-success me-2"></i>Tracking Viewer</span><span class="cl-mono small opacity-75">viewer@@</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-7 p-4 p-lg-5">
+                    <h3 class="fw-bold mb-1">Sign in to CargoLink</h3>
+                    <p class="small mb-4" style="color:#94A3B8;">Move Smarter. Track Everything.</p>
+                    @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.ReturnUrl)
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger small" })
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="LoginEmail">Email</label>
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control form-control-lg text-white border-secondary", id = "LoginEmail", style = "background:#0B1221;", placeholder = "you@company.com" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="LoginPassword">Password</label>
+                            @Html.PasswordFor(m => m.Password, new { @class = "form-control form-control-lg text-white border-secondary", id = "LoginPassword", style = "background:#0B1221;", placeholder = "Enter password" })
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="form-check mb-4">
+                            @Html.CheckBoxFor(m => m.RememberMe, new { @class = "form-check-input", id = "RememberMe" })
+                            <label class="form-check-label small" style="color:#94A3B8;" for="RememberMe">Remember me for 7 days</label>
+                        </div>
+                        <button type="submit" class="btn cl-btn-primary w-100 py-2 fs-6 mb-3">Sign In &rarr;</button>
+                    }
+                    <div class="text-center small" style="color:#94A3B8;">
+                        Need a Tracking Viewer account? <a href="@Url.Action("Register", "Account")" class="text-info fw-semibold text-decoration-none">Create account</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

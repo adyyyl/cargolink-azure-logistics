@@ -1,0 +1,84 @@
+@model CargoLink.Web.Models.DispatchBoardViewModel
+@{
+    ViewBag.Title = "Dispatch Management";
+    bool canEdit = User.IsInRole(CargoLinkRoles.Administrator) || User.IsInRole(CargoLinkRoles.LogisticsManager) || User.IsInRole(CargoLinkRoles.Dispatcher);
+}
+
+<div class="cl-page-bar">
+    <div>
+        <div class="cl-eyebrow-app mb-1">Schedule &amp; Allocation</div>
+        <h1 class="h3 fw-bold mb-1">Dispatch Management</h1>
+        <p class="small text-muted mb-0">Daily container allocation, driver &amp; vehicle assignments, and departure tracking.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("DispatchesCsv", "Reports")" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>Export CSV</a>
+        @if (canEdit)
+        {
+            <a href="@Url.Action("Create", "Shipments")" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Schedule Dispatch</a>
+        }
+    </div>
+</div>
+
+<div class="cl-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Search</label><input type="text" name="q" value="@Model.Search" class="form-control form-control-sm" placeholder="Dispatch ID, container, driver, vehicle..." /></div>
+        <div class="col-6 col-md-3"><label class="form-label small fw-semibold mb-1">Origin Warehouse</label><select name="warehouse" class="form-select form-select-sm"><option value="">All Hubs</option>@foreach (Warehouse w in Model.Warehouses) { <option value="@w.Code" selected="@(Model.FilterWarehouse == w.Code ? "selected" : null)">@w.Code &middot; @w.City</option> }</select></div>
+        <div class="col-6 col-md-3"><label class="form-label small fw-semibold mb-1">Status</label><select name="status" class="form-select form-select-sm"><option value="">All</option>@foreach (string st in ShipmentStatuses.DispatchStatuses) { <option value="@st" selected="@(Model.FilterStatus == st ? "selected" : null)">@st</option> }</select></div>
+        <div class="col-md-2 d-flex gap-2"><button type="submit" class="btn btn-sm btn-primary flex-grow-1">Filter</button><a href="@Url.Action("Index", "Dispatch")" class="btn btn-sm btn-outline-secondary">Reset</a></div>
+    </form>
+</div>
+
+<div class="cl-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table cl-table mb-0">
+            <thead>
+                <tr>
+                    <th>Dispatch / Container</th>
+                    <th>Route &amp; Bay</th>
+                    <th>Driver &amp; Vehicle</th>
+                    <th>Departure (UTC)</th>
+                    <th>Status</th>
+                    @if (canEdit)
+                    {
+                        <th>Update Allocation</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (DispatchRecord d in Model.Dispatches)
+                {
+                    <tr class="@(d.Status == "Delayed" ? "table-danger bg-opacity-10" : "")">
+                        <td>
+                            <div class="cl-mono fw-bold">@d.Id</div>
+                            <a href="@Url.Action("Details", "Shipments", new { id = d.ContainerId })" class="cl-mono small text-decoration-none">@d.ContainerId</a>
+                        </td>
+                        <td class="small"><strong>@d.WarehouseCode &rarr; @d.DestinationCode</strong><div class="text-muted">@d.DockBay</div></td>
+                        <td class="small"><div>@d.DriverName</div><div class="cl-mono text-muted" style="font-size:0.74rem;">@d.VehicleReg</div></td>
+                        <td class="cl-mono small text-muted">@d.DepartureUtc.ToString("dd MMM, HH:mm")</td>
+                        <td><span class="badge @(d.Status == "Delayed" ? "bg-danger" : (d.Status == "Pending" ? "bg-warning text-dark" : (d.Status == "Completed" ? "bg-success" : "bg-primary")))">@d.Status</span></td>
+                        @if (canEdit)
+                        {
+                            <td>
+                                @using (Html.BeginForm("Update", "Dispatch", FormMethod.Post, new { @class = "d-flex flex-wrap gap-1 align-items-center" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="dispatchId" value="@d.Id" />
+                                    <input type="text" name="driverName" value="@d.DriverName" class="form-control form-control-sm" style="width:120px;" title="Driver" />
+                                    <input type="text" name="vehicleReg" value="@d.VehicleReg" class="form-control form-control-sm cl-mono" style="width:110px;" title="Vehicle" />
+                                    <input type="text" name="dockBay" value="@d.DockBay" class="form-control form-control-sm" style="width:72px;" title="Bay" />
+                                    <select name="status" class="form-select form-select-sm" style="width:110px;">
+                                        @foreach (string st in ShipmentStatuses.DispatchStatuses)
+                                        {
+                                            <option value="@st" selected="@(d.Status == st ? "selected" : null)">@st</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,136 @@
+@model CargoLink.Web.Models.PublicTrackViewModel
+@{
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+    ViewBag.Title = "Track a Shipment";
+}
+@section head {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+
+<section style="padding:7rem 0 4.5rem;min-height:86vh;background:radial-gradient(ellipse 60% 45% at 80% 18%, rgba(37,99,235,0.22), transparent 60%), #080D1B;">
+    <div class="container">
+        <div class="text-center mx-auto mb-4 gsap-hero" style="max-width:720px;">
+            <div class="cl-pub-eyebrow mb-3"><span class="cl-pulse-dot"></span>Customer Tracking Portal</div>
+            <h1 class="fw-bold display-5 mb-2">Track your shipment <span class="cl-text-gradient">in seconds.</span></h1>
+            <p style="color:#94A3B8;">Enter your Shipment ID, Container ID, or Manifest reference. Internal customer and operational details remain protected.</p>
+        </div>
+
+        <form action="@Url.Action("Index", "Track")" method="get" class="cl-glass p-2 mx-auto mb-3 gsap-hero" style="max-width:680px;">
+            <div class="input-group input-group-lg">
+                <input type="text" name="q" value="@Model.Query" class="form-control cl-mono text-white border-0 bg-transparent" placeholder="e.g. CLNK-482910 or SHP-2001" />
+                <button type="submit" class="btn cl-btn-primary px-4">Track Now</button>
+            </div>
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-5 small">
+            <span style="color:#94A3B8;">Sample IDs:</span>
+            @foreach (string sid in Model.SampleIds)
+            {
+                <a href="@Url.Action("Index", "Track", new { q = sid })" class="btn btn-sm cl-btn-ghost cl-mono py-0 px-2">@sid</a>
+            }
+        </div>
+
+        @if (Model.Searched && Model.Shipment == null)
+        {
+            <div class="cl-glass p-5 text-center mx-auto gsap-hero" style="max-width:640px;">
+                <i class="bi bi-search fs-1 text-info mb-2 d-block"></i>
+                <h4 class="fw-bold">No shipment found for "@Model.Query"</h4>
+                <p style="color:#94A3B8;" class="mb-0">Check the Container ID format (e.g., <code class="cl-mono text-info">CLNK-482910</code>) and try again.</p>
+            </div>
+        }
+        else if (Model.Shipment != null)
+        {
+            Shipment s = Model.Shipment;
+            int pct = ShipmentStatuses.GetProgressPercent(s.Status);
+            string barCls = s.Status == ShipmentStatuses.Delayed ? "is-delayed" : (s.Status == ShipmentStatuses.Delivered ? "is-delivered" : "");
+            <div class="row g-4 gsap-hero">
+                <div class="col-lg-7">
+                    <div class="cl-glass p-4 mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <div class="cl-mono fw-bold fs-3 text-white">@s.ContainerId</div>
+                                <div class="small" style="color:#94A3B8;">Ref: <span class="cl-mono">@s.ManifestNo</span> &middot; @s.ShipmentId</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                @Html.Partial("_StatusBadge", s.Status)
+                                <a href="@Url.Action("Label", "Shipments", new { id = s.ContainerId })" target="_blank" class="btn btn-sm cl-btn-ghost py-1 px-2" title="Printable Waybill"><i class="bi bi-printer"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 py-3 border-top border-bottom border-secondary border-opacity-25 mb-3">
+                            <div class="col-6">
+                                <div class="small" style="color:#94A3B8;">Origin</div>
+                                <div class="fw-bold text-white fs-5 cl-mono">@s.OriginWarehouse</div>
+                                <div class="small" style="color:#CBD5E1;">@Model.OriginCity</div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <div class="small" style="color:#94A3B8;">Destination</div>
+                                <div class="fw-bold text-white fs-5 cl-mono">@s.DestinationWarehouse</div>
+                                <div class="small" style="color:#CBD5E1;">@Model.DestCity</div>
+                            </div>
+                        </div>
+
+                        <div class="cl-progress mb-2" style="background:rgba(148,163,184,0.18);"><div class="cl-progress-bar @barCls" style="width:@pct%"></div></div>
+                        <div class="d-flex flex-wrap justify-content-between small" style="color:#94A3B8;">
+                            <span>Progress: <strong class="text-white cl-mono">@pct%</strong></span>
+                            <span>Expected Delivery: <strong class="text-white cl-mono">@s.EtaUtc.ToString("dd MMM yyyy, HH:mm") UTC</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="cl-glass p-4">
+                        <h5 class="fw-bold mb-4"><i class="bi bi-clock-history text-info me-2"></i>Delivery History</h5>
+                        <div class="cl-timeline">
+                            @for (int i = 0; i < s.Events.Count; i++)
+                            {
+                                TrackingEvent ev = s.Events[i];
+                                <div class="cl-timeline-item @(i == 0 ? "is-latest" : "")">
+                                    <span class="cl-timeline-dot" style="border-color:#111827;"></span>
+                                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-1">
+                                        <div>@Html.Partial("_StatusBadge", ev.Status) <span class="fw-semibold text-white ms-2">@ev.Location</span></div>
+                                        <span class="cl-mono small" style="color:#94A3B8;">@ev.TimestampUtc.ToString("dd MMM, HH:mm") UTC</span>
+                                    </div>
+                                    <div class="small" style="color:#94A3B8;">@ev.Note</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="cl-glass p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-bold small"><i class="bi bi-map text-info me-2"></i>Route Visualization</span>
+                            <span class="cl-demo-pill">Simulated Tracking</span>
+                        </div>
+                        <div id="pubTrackMap" style="height:360px;border-radius:12px;"></div>
+                        <div class="small mt-3" style="color:#94A3B8;">
+                            <i class="bi bi-info-circle text-info me-1"></i>
+                            Position is interpolated along the warehouse corridor for demonstration. Connect a carrier GPS feed to enable live telemetry.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@if (Model.Marker != null)
+{
+    @section scripts {
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            (function () {
+                var o = [@Model.Marker.OriginLat, @Model.Marker.OriginLng];
+                var d = [@Model.Marker.DestLat, @Model.Marker.DestLng];
+                var c = [@Model.Marker.SimLat, @Model.Marker.SimLng];
+                var map = L.map("pubTrackMap", { scrollWheelZoom: false }).fitBounds([o, d], { padding: [36, 36] });
+                L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { attribution: "&copy; OpenStreetMap &copy; CARTO" }).addTo(map);
+                L.polyline([o, d], { color: "#2563EB", weight: 3, dashArray: "6,8", opacity: 0.7 }).addTo(map);
+                L.polyline([o, c], { color: "#22D3EE", weight: 4 }).addTo(map);
+                L.circleMarker(o, { radius: 7, fillColor: "#2563EB", color: "#fff", weight: 2, fillOpacity: 1 }).addTo(map).bindPopup("Origin: @Model.Marker.OriginCode");
+                L.circleMarker(d, { radius: 7, fillColor: "#16A34A", color: "#fff", weight: 2, fillOpacity: 1 }).addTo(map).bindPopup("Destination: @Model.Marker.DestCode");
+                L.circleMarker(c, { radius: 9, fillColor: "#22D3EE", color: "#080D1B", weight: 3, fillOpacity: 1 }).addTo(map).bindPopup("Simulated Position (@Model.Marker.Progress%)").openPopup();
+            })();
+        </script>
+    }
+}

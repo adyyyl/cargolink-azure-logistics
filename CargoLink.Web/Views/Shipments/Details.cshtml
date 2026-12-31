@@ -1,0 +1,158 @@
+@model CargoLink.Web.Models.Shipment
+@{
+    ViewBag.Title = Model.ContainerId + " Details";
+    int pct = ShipmentStatuses.GetProgressPercent(Model.Status);
+    string barCls = Model.Status == ShipmentStatuses.Delayed ? "is-delayed" : (Model.Status == ShipmentStatuses.Delivered ? "is-delivered" : "");
+    Warehouse orig = ViewBag.OriginObj as Warehouse;
+    Warehouse dest = ViewBag.DestObj as Warehouse;
+    string nextStatus = ShipmentStatuses.GetNextStatus(Model.Status);
+    bool canOperate = User.IsInRole(CargoLinkRoles.Administrator) || User.IsInRole(CargoLinkRoles.LogisticsManager) || User.IsInRole(CargoLinkRoles.Dispatcher) || User.IsInRole(CargoLinkRoles.WarehouseOperator);
+    bool isWatched = ViewBag.IsWatched != null && (bool)ViewBag.IsWatched;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <a href="@Url.Action("Index", "Shipments")" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Shipments</a>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+            <h1 class="h3 fw-bold cl-mono mb-0">@Model.ContainerId</h1>
+            @Html.Partial("_StatusBadge", Model.Status)
+            <span class="cl-priority-@Model.Priority.ToLowerInvariant()">@Model.Priority</span>
+        </div>
+        <div class="small text-muted">@Model.ShipmentId &middot; Ref <span class="cl-mono">@Model.ManifestNo</span> &middot; @Model.CustomerName</div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        @using (Html.BeginForm("ToggleWatchlist", "Portal", FormMethod.Post, new { @class = "d-inline" }))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="containerId" value="@Model.ContainerId" />
+            <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Shipments", new { id = Model.ContainerId })" />
+            <button type="submit" class="btn btn-sm @(isWatched ? "btn-warning" : "btn-outline-secondary")"><i class="bi @(isWatched ? "bi-bookmark-check-fill" : "bi-bookmark-plus") me-1"></i>@(isWatched ? "Pinned" : "Pin")</button>
+        }
+        <a href="@Url.Action("Index", "Tracking", new { id = Model.ContainerId })" class="btn btn-sm btn-outline-primary"><i class="bi bi-map me-1"></i>Track Map</a>
+        <a href="@Url.Action("Label", "Shipments", new { id = Model.ContainerId })" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer me-1"></i>Waybill</a>
+        @if (canOperate)
+        {
+            <a href="@Url.Action("Edit", "Shipments", new { id = Model.ContainerId })" class="btn btn-sm btn-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+        }
+    </div>
+</div>
+
+<!-- Route Overview -->
+<div class="cl-card p-4 mb-4">
+    <div class="row align-items-center gy-2 mb-3">
+        <div class="col-5">
+            <div class="small text-muted fw-semibold">ORIGIN HUB</div>
+            <a href="@Url.Action("Details", "Warehouses", new { code = Model.OriginWarehouse })" class="h5 fw-bold cl-mono text-decoration-none">@Model.OriginWarehouse</a>
+            <div class="small text-muted">@(orig != null ? orig.Name : "")</div>
+        </div>
+        <div class="col-2 text-center text-primary fs-4"><i class="bi bi-arrow-right"></i></div>
+        <div class="col-5 text-end">
+            <div class="small text-muted fw-semibold">DESTINATION HUB</div>
+            <a href="@Url.Action("Details", "Warehouses", new { code = Model.DestinationWarehouse })" class="h5 fw-bold cl-mono text-decoration-none">@Model.DestinationWarehouse</a>
+            <div class="small text-muted">@(dest != null ? dest.Name : "")</div>
+        </div>
+    </div>
+    <div class="cl-progress mb-2"><div class="cl-progress-bar @barCls" style="width:@pct%"></div></div>
+    <div class="d-flex flex-wrap justify-content-between small text-muted gap-2">
+        <span>Dispatched: <strong class="cl-mono text-dark">@Model.DispatchTimeUtc.ToString("dd MMM yyyy, HH:mm") UTC</strong></span>
+        <span>Progress: <strong class="cl-mono text-dark">@pct%</strong></span>
+        <span>ETA: <strong class="cl-mono text-dark">@Model.EtaUtc.ToString("dd MMM yyyy, HH:mm") UTC</strong></span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="@(canOperate ? "col-lg-8" : "col-lg-12")">
+        <div class="cl-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">Overview &amp; Operational Notes</h6>
+            <div class="row g-3 small mb-3">
+                <div class="col-6 col-md-4"><div class="text-muted">Carrier</div><div class="fw-semibold">@Model.Carrier</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted">Cargo</div><div class="fw-semibold">@Model.CargoDescription</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted">Container / Seal</div><div class="fw-semibold cl-mono">@Model.ContainerType &middot; @Model.SealNumber</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted">Assigned Driver</div><div class="fw-semibold">@Model.AssignedDriver</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted">Vehicle</div><div class="fw-semibold cl-mono">@Model.VehicleDetails</div></div>
+                <div class="col-6 col-md-4"><div class="text-muted">Weight / Dock</div><div class="fw-semibold cl-mono">@Model.WeightTons.ToString("0.0") MT &middot; @Model.DockBay</div></div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.OperationalNotes))
+            {
+                <div class="p-3 rounded-3 border small" style="background:var(--app-surface-2);"><strong>Notes:</strong> @Model.OperationalNotes</div>
+            }
+        </div>
+
+        <!-- Delivery Timeline -->
+        <div class="cl-card p-4 mb-4">
+            <h6 class="fw-bold mb-4">Delivery Timeline &amp; Status History (@Model.Events.Count)</h6>
+            <div class="cl-timeline">
+                @for (int i = 0; i < Model.Events.Count; i++)
+                {
+                    TrackingEvent ev = Model.Events[i];
+                    <div class="cl-timeline-item @(i == 0 ? "is-latest" : "")">
+                        <span class="cl-timeline-dot"></span>
+                        <div class="d-flex flex-wrap justify-content-between gap-2 mb-1">
+                            <div>@Html.Partial("_StatusBadge", ev.Status) <span class="fw-semibold ms-2">@ev.Location</span></div>
+                            <span class="cl-mono small text-muted">@ev.TimestampUtc.ToString("dd MMM yyyy, HH:mm") UTC</span>
+                        </div>
+                        <div class="small text-muted">@ev.Note</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="cl-card p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-file-earmark-text me-1 text-primary"></i>Shipment Documents (@Model.Documents.Count)</h6>
+            <div class="vstack gap-2 mb-3">
+                @foreach (ShipmentDocument doc in Model.Documents)
+                {
+                    <div class="px-3 py-2 rounded-3 border d-flex justify-content-between align-items-center small" style="background:var(--app-surface-2);">
+                        <div class="d-flex align-items-center gap-2"><i class="bi bi-file-earmark-check text-primary"></i><span class="badge bg-primary bg-opacity-10 text-primary">@doc.Category</span><strong>@doc.Name</strong></div>
+                        <span class="cl-mono text-muted">@doc.UploadedAtUtc.ToString("dd MMM")</span>
+                    </div>
+                }
+            </div>
+            @if (canOperate)
+            {
+                using (Html.BeginForm("AttachDocument", "Shipments", FormMethod.Post, new { @class = "row g-2" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="containerId" value="@Model.ContainerId" />
+                    <div class="col-md-5"><input type="text" name="docName" class="form-control form-control-sm" placeholder="Document name..." required="required" /></div>
+                    <div class="col-md-3"><select name="category" class="form-select form-select-sm"><option>Bill of Lading</option><option>Customs Invoice</option><option>POD</option><option>Safety Cert</option></select></div>
+                    <div class="col-md-2"><input type="text" name="referenceCode" class="form-control form-control-sm cl-mono" placeholder="Ref #" /></div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-sm btn-outline-primary w-100">Attach</button></div>
+                }
+            }
+        </div>
+    </div>
+
+    @if (canOperate)
+    {
+        <div class="col-lg-4">
+            <div class="cl-card p-4 mb-4">
+                <h6 class="fw-bold mb-3">Transition Status</h6>
+                @using (Html.BeginForm("AdvanceStatus", "Shipments", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="containerId" value="@Model.ContainerId" />
+                    <div class="mb-2"><label class="form-label small fw-semibold mb-1">Status</label><select name="newStatus" class="form-select form-select-sm">@foreach (string st in ShipmentStatuses.All) { <option value="@st" selected="@(st == nextStatus ? "selected" : null)">@st</option> }</select></div>
+                    <div class="mb-2"><label class="form-label small fw-semibold mb-1">Location</label><input type="text" name="location" class="form-control form-control-sm" value="@Model.CurrentLocation" /></div>
+                    <div class="mb-3"><label class="form-label small fw-semibold mb-1">Note</label><textarea name="note" class="form-control form-control-sm" rows="2"></textarea></div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Update Status</button>
+                }
+            </div>
+            @if (Model.Status != ShipmentStatuses.Delivered)
+            {
+                <div class="cl-card p-4 border-success">
+                    <h6 class="fw-bold text-success mb-2">Confirm Proof of Delivery</h6>
+                    @using (Html.BeginForm("RecordPod", "Shipments", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="containerId" value="@Model.ContainerId" />
+                        <div class="mb-2"><input type="text" name="signedBy" class="form-control form-control-sm" placeholder="Recipient name" required="required" /></div>
+                        <div class="mb-3"><input type="text" name="note" class="form-control form-control-sm" placeholder="Condition note" /></div>
+                        <button type="submit" class="btn btn-success btn-sm w-100">Record POD</button>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

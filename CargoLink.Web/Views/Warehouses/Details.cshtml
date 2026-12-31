@@ -1,0 +1,55 @@
+@model CargoLink.Web.Models.WarehouseDetailsViewModel
+@{
+    ViewBag.Title = Model.Stat.Warehouse.Code + " \u2014 " + Model.Stat.Warehouse.Name;
+    Warehouse w = Model.Stat.Warehouse;
+}
+<div class="cl-page-bar">
+    <div>
+        <a href="@Url.Action("Index", "Warehouses")" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Warehouses</a>
+        <h1 class="h3 fw-bold mt-1 mb-0"><span class="cl-mono text-primary me-2">@w.Code</span>@w.Name</h1>
+        <p class="small text-muted mb-0">@w.Address &middot; @w.City (@w.Region) &middot; Manager: @w.ManagerName</p>
+    </div>
+    <span class="badge @(w.OperationalStatus == "High Load" ? "bg-warning text-dark" : (w.OperationalStatus == "Maintenance" ? "bg-danger" : "bg-success")) fs-6">@w.OperationalStatus</span>
+</div>
+
+<div class="cl-kpi-strip mb-4 gsap-card">
+    <div class="cl-kpi-cell"><div class="cl-kpi-label mb-1">Utilization</div><div class="cl-kpi-val">@Model.Stat.UtilizationPercent%</div><div class="cl-progress mt-2"><div class="cl-progress-bar @(Model.Stat.UtilizationPercent > 75 ? "is-delayed" : "")" style="width:@Model.Stat.UtilizationPercent%"></div></div></div>
+    <div class="cl-kpi-cell"><div class="cl-kpi-label mb-1">Inbound Shipments</div><div class="cl-kpi-val text-primary">@Model.Inbound.Count</div></div>
+    <div class="cl-kpi-cell"><div class="cl-kpi-label mb-1">Outbound Shipments</div><div class="cl-kpi-val text-info">@Model.Outbound.Count</div></div>
+    <div class="cl-kpi-cell"><div class="cl-kpi-label mb-1">On-Time Rate</div><div class="cl-kpi-val text-success">@Model.Stat.OnTimePercent%</div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="cl-card overflow-hidden h-100">
+            <div class="p-3 border-bottom fw-bold">Outbound Shipments (@Model.Outbound.Count)</div>
+            <div class="table-responsive">
+                <table class="table cl-table mb-0">
+                    <thead><tr><th>Container</th><th>Destination</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (Shipment s in Model.Outbound)
+                        {
+                            <tr><td><a href="@Url.Action("Details", "Shipments", new { id = s.ContainerId })" class="cl-mono fw-bold text-decoration-none">@s.ContainerId</a></td><td class="cl-mono">@s.DestinationWarehouse</td><td>@Html.Partial("_StatusBadge", s.Status)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="cl-card overflow-hidden h-100">
+            <div class="p-3 border-bottom fw-bold">Inbound Shipments (@Model.Inbound.Count)</div>
+            <div class="table-responsive">
+                <table class="table cl-table mb-0">
+                    <thead><tr><th>Container</th><th>Origin</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (Shipment s in Model.Inbound)
+                        {
+                            <tr><td><a href="@Url.Action("Details", "Shipments", new { id = s.ContainerId })" class="cl-mono fw-bold text-decoration-none">@s.ContainerId</a></td><td class="cl-mono">@s.OriginWarehouse</td><td>@Html.Partial("_StatusBadge", s.Status)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

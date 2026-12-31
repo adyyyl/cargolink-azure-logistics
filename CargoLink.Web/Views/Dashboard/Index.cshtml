@@ -1,0 +1,274 @@
+@model CargoLink.Web.Models.DashboardViewModel
+@using Newtonsoft.Json
+@{
+    ViewBag.Title = "Overview Dashboard";
+    string actLabels = JsonConvert.SerializeObject(Model.ActivitySeries.Select(x => x.Label));
+    string actTotal = JsonConvert.SerializeObject(Model.ActivitySeries.Select(x => x.Total));
+    string actDeliv = JsonConvert.SerializeObject(Model.ActivitySeries.Select(x => x.Delivered));
+    string markersJson = JsonConvert.SerializeObject(Model.ActiveMarkers.Take(10));
+    bool canDispatch = User.IsInRole(CargoLinkRoles.Administrator) || User.IsInRole(CargoLinkRoles.LogisticsManager) || User.IsInRole(CargoLinkRoles.Dispatcher);
+}
+@section head {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+
+<div class="cl-page-bar">
+    <div>
+        <div class="cl-eyebrow-app mb-1">Command Center</div>
+        <h1 class="h3 fw-bold mb-1">Operations Overview</h1>
+        <p class="small text-muted mb-0">Live backend snapshot &middot; <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Demo Analytics &amp; Simulated Map</span></p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="@Url.Action("Index", "Tracking")" class="btn btn-sm btn-outline-secondary"><i class="bi bi-geo-alt me-1"></i>Live Tracking</a>
+        @if (canDispatch)
+        {
+            <a href="@Url.Action("Create", "Shipments")" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>New Shipment</a>
+        }
+    </div>
+</div>
+
+<!-- ASYMMETRIC EXECUTIVE KPI HIERARCHY (2 Hero KPIs + 4 Hairline Strip Metrics) -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3 gsap-card">
+        <div class="cl-kpi-hero d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="small text-uppercase fw-bold" style="letter-spacing:0.08em;color:#93C5FD;">Total Freight</span>
+                <i class="bi bi-boxes text-info fs-5"></i>
+            </div>
+            <div>
+                <div class="cl-kpi-hero-val" data-count-to="@Model.Stats.Total">0</div>
+                <div class="small mt-2" style="color:#CBD5E1;"><span class="cl-mono text-info fw-semibold">@Model.Stats.TotalWeightTons.ToString("0.0") MT</span> across @Model.WarehouseStats.Count hubs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3 gsap-card">
+        <div class="cl-kpi-hero d-flex flex-column justify-content-between" style="background:linear-gradient(135deg,#0C1F3A 0%,#0E3A5F 100%);">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="small text-uppercase fw-bold" style="letter-spacing:0.08em;color:#67E8F9;">On-Time SLA</span>
+                <i class="bi bi-speedometer2 text-info fs-5"></i>
+            </div>
+            <div>
+                <div class="cl-kpi-hero-val" data-count-to="@Model.Stats.OnTimePercent" data-suffix="%">0%</div>
+                <div class="small mt-2" style="color:#CBD5E1;"><span class="cl-mono text-white fw-semibold">@Model.Stats.Delivered</span> delivered &middot; <span class="text-warning">@Model.Stats.Delayed delayed</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6 gsap-card">
+        <div class="cl-kpi-strip h-100">
+            <div class="cl-kpi-cell d-flex flex-column justify-content-between">
+                <div class="cl-kpi-label mb-2">Active</div>
+                <div class="cl-kpi-val" data-count-to="@Model.Stats.Active">0</div>
+                <div class="small text-muted mt-1">@Model.Stats.AtCustoms customs</div>
+            </div>
+            <div class="cl-kpi-cell d-flex flex-column justify-content-between">
+                <div class="cl-kpi-label mb-2">In Transit</div>
+                <div class="cl-kpi-val text-primary" data-count-to="@Model.Stats.InTransit">0</div>
+                <div class="small text-muted mt-1">@Model.Stats.OutForDelivery final mile</div>
+            </div>
+            <div class="cl-kpi-cell d-flex flex-column justify-content-between">
+                <div class="cl-kpi-label mb-2">Delayed</div>
+                <div class="cl-kpi-val text-danger" data-count-to="@Model.Stats.Delayed">0</div>
+                <div class="small text-danger mt-1">Needs triage</div>
+            </div>
+            <div class="cl-kpi-cell d-flex flex-column justify-content-between">
+                <div class="cl-kpi-label mb-2">Pending Disp.</div>
+                <div class="cl-kpi-val" data-count-to="@Model.Stats.PendingDispatches">0</div>
+                <div class="small text-muted mt-1">@Model.UnreadNotifications unread alerts</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8 gsap-card">
+        <div class="cl-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div><h6 class="fw-bold mb-0">Shipment Activity (Weekly Demo Series)</h6><small class="text-muted">Total dispatched volume vs. completed deliveries</small></div>
+                <a href="@Url.Action("Index", "Analytics")" class="small fw-semibold text-decoration-none">Full Analytics &rarr;</a>
+            </div>
+            <div style="height:260px;"><canvas id="dashActivityChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4 gsap-card">
+        <div class="cl-card p-4 h-100">
+            <h6 class="fw-bold mb-1">Delivery Performance</h6>
+            <small class="text-muted d-block mb-3">Live status mix across @Model.Stats.Total shipments</small>
+            <div style="height:240px;"><canvas id="dashPerfChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Map & Critical Alerts -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8 gsap-card">
+        <div class="cl-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div><h6 class="fw-bold mb-0">Active Shipment Map</h6><small class="text-muted">Simulated corridor interpolation (Demo Mode)</small></div>
+                <a href="@Url.Action("Index", "Tracking")" class="btn btn-sm btn-outline-secondary">Expand Console</a>
+            </div>
+            <div id="dashMap" style="height:295px;border-radius:12px;"></div>
+        </div>
+    </div>
+    <div class="col-lg-4 gsap-card">
+        <div class="cl-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Critical Alerts</h6>
+                <span class="badge bg-danger bg-opacity-10 text-danger">@Model.CriticalAlerts.Count</span>
+            </div>
+            @if (Model.CriticalAlerts.Count == 0)
+            {
+                <div class="text-center py-5 text-muted small"><i class="bi bi-shield-check fs-2 text-success d-block mb-2"></i>All corridors operating on schedule.</div>
+            }
+            else
+            {
+                <div class="vstack gap-2">
+                    @foreach (Shipment a in Model.CriticalAlerts)
+                    {
+                        <a href="@Url.Action("Details", "Shipments", new { id = a.ContainerId })" class="text-decoration-none p-3 rounded-3 border d-block" style="background:var(--app-surface-2);">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="cl-mono fw-bold small" style="color:var(--app-text);">@a.ContainerId</span>
+                                @Html.Partial("_StatusBadge", a.Status)
+                            </div>
+                            <div class="text-muted" style="font-size:0.75rem;">@a.OriginWarehouse &rarr; @a.DestinationWarehouse &middot; @a.CurrentLocation</div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Dispatch, Recent Activity & Hub Utilization -->
+<div class="row g-4">
+    <div class="col-lg-5 gsap-card">
+        <div class="cl-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Upcoming Dispatch Schedule</h6>
+                <a href="@Url.Action("Index", "Dispatch")" class="small fw-semibold text-decoration-none">Manage &rarr;</a>
+            </div>
+            <div class="vstack gap-2">
+                @foreach (DispatchRecord d in Model.UpcomingDispatches.Take(5))
+                {
+                    <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 border" style="background:var(--app-surface-2);">
+                        <div>
+                            <div class="small fw-bold cl-mono">@d.ContainerId <span class="text-muted fw-normal">(@d.DockBay)</span></div>
+                            <div class="text-muted" style="font-size:0.74rem;">@d.WarehouseCode &rarr; @d.DestinationCode &middot; @d.DriverName</div>
+                        </div>
+                        <span class="badge @(d.Status == "Delayed" ? "bg-danger" : (d.Status == "Pending" ? "bg-warning text-dark" : (d.Status == "Completed" ? "bg-success" : "bg-primary")))">@d.Status</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 gsap-card">
+        <div class="cl-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Recent Activity</h6>
+                <a href="@Url.Action("Index", "Shipments")" class="small fw-semibold text-decoration-none">All &rarr;</a>
+            </div>
+            <div class="vstack">
+                @foreach (Shipment s in Model.RecentShipments.Take(5))
+                {
+                    <a href="@Url.Action("Details", "Shipments", new { id = s.ContainerId })" class="text-decoration-none d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <div class="small fw-bold cl-mono" style="color:var(--app-text);">@s.ContainerId</div>
+                            <div class="text-muted" style="font-size:0.74rem;">@s.CustomerName &middot; @s.CurrentLocation</div>
+                        </div>
+                        @Html.Partial("_StatusBadge", s.Status)
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 gsap-card">
+        <div class="cl-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Hub Utilization</h6>
+                <a href="@Url.Action("Index", "Warehouses")" class="small fw-semibold text-decoration-none">Hubs &rarr;</a>
+            </div>
+            <div class="vstack gap-3 small">
+                @foreach (WarehouseStat ws in Model.WarehouseStats.Take(5))
+                {
+                    <div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <a href="@Url.Action("Details", "Warehouses", new { code = ws.Warehouse.Code })" class="fw-semibold cl-mono text-decoration-none">@ws.Warehouse.Code</a>
+                            <span class="cl-mono text-muted">@ws.UtilizationPercent%</span>
+                        </div>
+                        <div class="cl-progress"><div class="cl-progress-bar @(ws.UtilizationPercent > 75 ? "is-delayed" : "")" style="width:@ws.UtilizationPercent%"></div></div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (function () {
+            var isDark = function () { return document.documentElement.getAttribute("data-theme") === "dark"; };
+            var actCtx = document.getElementById("dashActivityChart");
+            var perfCtx = document.getElementById("dashPerfChart");
+            var c1, c2;
+
+            if (actCtx && window.Chart) {
+                c1 = new Chart(actCtx, {
+                    type: "bar",
+                    data: {
+                        labels: @Html.Raw(actLabels),
+                        datasets: [
+                            { label: "Total Dispatched", data: @Html.Raw(actTotal), backgroundColor: "rgba(37,99,235,0.88)", borderRadius: 7, barPercentage: 0.65 },
+                            { label: "Delivered", data: @Html.Raw(actDeliv), backgroundColor: "rgba(34,211,238,0.85)", borderRadius: 7, barPercentage: 0.65 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: isDark() ? "#cbd5e1" : "#334155", usePointStyle: true, pointStyle: "circle" } } }, scales: { x: { ticks: { color: isDark() ? "#94a3b8" : "#64748b" }, grid: { display: false } }, y: { ticks: { color: isDark() ? "#94a3b8" : "#64748b" }, grid: { color: isDark() ? "rgba(148,163,184,0.12)" : "#EEF2F7" } } } }
+                });
+            }
+            if (perfCtx && window.Chart) {
+                c2 = new Chart(perfCtx, {
+                    type: "doughnut",
+                    data: {
+                        labels: ["Scheduled", "In Transit", "At Customs", "Out for Delivery", "Delayed", "Delivered"],
+                        datasets: [{
+                            data: [@Model.Stats.Scheduled, @Model.Stats.InTransit, @Model.Stats.AtCustoms, @Model.Stats.OutForDelivery, @Model.Stats.Delayed, @Model.Stats.Delivered],
+                            backgroundColor: ["#6366f1", "#2563eb", "#f59e0b", "#14b8a6", "#ef4444", "#16a34a"],
+                            borderWidth: 2, borderColor: isDark() ? "#0c1426" : "#ffffff"
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: "70%", plugins: { legend: { position: "bottom", labels: { color: isDark() ? "#cbd5e1" : "#334155", boxWidth: 9, padding: 11, font: { size: 11 }, usePointStyle: true } } } }
+                });
+            }
+            window.addEventListener("cargolink:themechange", function () {
+                if (c1) {
+                    c1.options.plugins.legend.labels.color = isDark() ? "#cbd5e1" : "#334155";
+                    c1.options.scales.x.ticks.color = isDark() ? "#94a3b8" : "#64748b";
+                    c1.options.scales.y.ticks.color = isDark() ? "#94a3b8" : "#64748b";
+                    c1.options.scales.y.grid.color = isDark() ? "rgba(148,163,184,0.12)" : "#EEF2F7";
+                    c1.update();
+                }
+                if (c2) {
+                    c2.data.datasets[0].borderColor = isDark() ? "#0c1426" : "#ffffff";
+                    c2.options.plugins.legend.labels.color = isDark() ? "#cbd5e1" : "#334155";
+                    c2.update();
+                }
+            });
+
+            var mapEl = document.getElementById("dashMap");
+            if (mapEl && window.L) {
+                var markers = @Html.Raw(markersJson);
+                var map = L.map("dashMap", { scrollWheelZoom: false }).setView([20.5, 78.9], 5);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
+                markers.forEach(function (m) {
+                    L.polyline([[m.OriginLat, m.OriginLng], [m.DestLat, m.DestLng]], { color: "#2563EB", weight: 1.5, dashArray: "5,6", opacity: 0.45 }).addTo(map);
+                    L.circleMarker([m.SimLat, m.SimLng], { radius: 6.5, fillColor: m.Status === "Delayed" ? "#EF4444" : "#22D3EE", color: "#0B1221", weight: 2, fillOpacity: 0.95 })
+                        .addTo(map)
+                        .bindPopup("<b>" + m.ContainerId + "</b> (" + m.Status + ")<br/>" + m.OriginCode + " &rarr; " + m.DestCode + "<br/><a href='@Url.Action("Index", "Tracking")?id=" + encodeURIComponent(m.ContainerId) + "'>Inspect &rarr;</a>");
+                });
+            }
+        })();
+    </script>
+}

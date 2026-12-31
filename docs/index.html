@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CargoLink &mdash; Move Smarter. Track Everything. (Live Portfolio Demo)</title>
+  <meta name="description" content="CargoLink: Enterprise Logistics & Shipment Tracking Platform built with ASP.NET MVC 5.3 (.NET Framework 4.8), Azure App Service, and Azure SQL Database." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --cl-midnight:#060A14; --cl-obsidian:#0B1222; --cl-blue:#2563EB; --cl-cyan:#22D3EE;
+      --app-bg:#F5F7FB; --app-surface:#FFFFFF; --app-surface-2:#F8FAFC; --app-border:#E6EAF2;
+      --app-text:#0B1221; --app-muted:#64748B; --cl-ease:cubic-bezier(0.16,1,0.3,1);
+    }
+    [data-theme="dark"] {
+      --app-bg:#060B17; --app-surface:#0C1426; --app-surface-2:#111C33; --app-border:rgba(148,163,184,0.16);
+      --app-text:#F1F5F9; --app-muted:#8FA1B8;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    .cl-mono{font-family:"JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+    .view-section{display:none}
+    .view-section.active{display:block;animation:clFade .35s var(--cl-ease) both}
+    @keyframes clFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes clDash{to{stroke-dashoffset:-260}}
+    @keyframes clPulse{0%{box-shadow:0 0 0 0 rgba(34,211,238,.75)}70%{box-shadow:0 0 0 10px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+    @keyframes clMarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    .cl-route-dash{stroke-dasharray:8 8;animation:clDash 14s linear infinite}
+    .cl-pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cl-cyan);animation:clPulse 2s infinite}
+    .cl-pub{background:var(--cl-midnight);color:#F8FAFC;min-height:100vh}
+    .cl-nav{position:sticky;top:0;z-index:1040;background:rgba(6,10,20,0.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(148,163,184,0.14)}
+    .cl-nav .nav-link{color:rgba(241,245,249,0.74);font-size:0.86rem;font-weight:500;padding:0.45rem 0.85rem;border-radius:999px;cursor:pointer;transition:.18s}
+    .cl-nav .nav-link:hover,.cl-nav .nav-link.active{color:#fff;background:rgba(37,99,235,0.28)}
+    .cl-btn-pri{background:linear-gradient(180deg,#3B82F6 0%,#2563EB 100%);color:#fff;border:1px solid rgba(147,197,253,.35);border-radius:11px;font-weight:600;box-shadow:0 12px 28px -10px rgba(37,99,235,.8)}
+    .cl-btn-pri:hover{color:#fff;filter:brightness(1.07)}
+    .cl-btn-ghost{background:rgba(255,255,255,.05);color:#F1F5F9;border:1px solid rgba(148,163,184,.24);border-radius:11px;font-weight:600}
+    .cl-btn-ghost:hover{color:#fff;background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.45)}
+    .cl-hero{padding:4.5rem 0 4rem;background:radial-gradient(ellipse 60% 52% at 78% 20%,rgba(37,99,235,.32),transparent 62%),radial-gradient(ellipse 46% 42% at 14% 80%,rgba(34,211,238,.14),transparent 60%),#060A14}
+    .cl-hero-title{font-size:clamp(2.4rem,5.2vw,4.5rem);font-weight:800;line-height:1.03;letter-spacing:-0.04em}
+    .cl-grad{background:linear-gradient(115deg,#fff 12%,#60A5FA 52%,#22D3EE 94%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .cl-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--cl-cyan);padding:.32rem .85rem;border-radius:999px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.24)}
+    .cl-frame{background:linear-gradient(180deg,rgba(14,22,40,.78),rgba(9,15,29,.9));border:1px solid rgba(148,163,184,.16);border-radius:20px;box-shadow:0 26px 60px -26px #000;overflow:hidden}
+    .cl-marquee{overflow:hidden;border-top:1px solid rgba(148,163,184,.1);border-bottom:1px solid rgba(148,163,184,.1);background:rgba(11,18,34,.55);padding:.9rem 0}
+    .cl-marquee-track{display:inline-flex;gap:2.6rem;white-space:nowrap;color:#64748B;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;animation:clMarquee 30s linear infinite}
+    .cl-demo-banner{background:linear-gradient(90deg,#1E3A8A 0%,#0E7490 100%);color:#fff;font-size:.76rem;padding:.38rem .75rem;text-align:center}
+    .cl-app-wrap{background:var(--app-bg);color:var(--app-text);min-height:calc(100vh - 105px);padding:1.5rem 0 3rem;transition:background .2s,color .2s}
+    .cl-card{background:var(--app-surface);border:1px solid var(--app-border);border-radius:14px;box-shadow:0 8px 24px -14px rgba(11,18,33,.12)}
+    .cl-kpi-hero{background:linear-gradient(135deg,#0B1426 0%,#152544 100%);color:#fff;border:1px solid rgba(59,130,246,.28);border-radius:14px;padding:1.3rem}
+    .cl-kpi-val{font-size:2.1rem;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+    .cl-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .6rem;border-radius:999px;font-size:.7rem;font-weight:700;white-space:nowrap}
+    .b-transit{background:rgba(14,165,233,.14);color:#0284C7} .b-delivered{background:rgba(22,163,74,.14);color:#15803D}
+    .b-delayed{background:rgba(239,68,68,.14);color:#DC2626} .b-customs{background:rgba(245,158,11,.15);color:#B45309}
+    .b-ofd{background:rgba(20,184,166,.15);color:#0F766E} .b-scheduled{background:rgba(99,102,241,.14);color:#4F46E5}
+    .b-dispatched{background:rgba(37,99,235,.14);color:#2563EB}
+    [data-theme="dark"] .cl-badge{filter:brightness(1.3)}
+    [data-theme="dark"] .table{--bs-table-bg:transparent;--bs-table-color:var(--app-text);border-color:var(--app-border)}
+    [data-theme="dark"] .form-control,[data-theme="dark"] .form-select{background:#111C33;color:#F1F5F9;border-color:rgba(148,163,184,.25)}
+    .cl-progress{height:7px;border-radius:999px;background:rgba(148,163,184,.22);overflow:hidden}
+    .cl-progress>div{height:100%;background:linear-gradient(90deg,#2563EB,#22D3EE);border-radius:999px;transition:width .5s var(--cl-ease)}
+    .cl-progress>div.is-delayed{background:linear-gradient(90deg,#F97316,#EF4444)}
+    .cl-progress>div.is-delivered{background:linear-gradient(90deg,#16A34A,#22C55E)}
+    .cl-tl{position:relative;padding-left:1.5rem}
+    .cl-tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--app-border)}
+    .cl-tl-item{position:relative;padding-bottom:1.1rem}
+    .cl-tl-dot{position:absolute;left:-1.5rem;top:4px;width:14px;height:14px;border-radius:50%;background:var(--app-surface);border:2px solid #94A3B8}
+    .cl-tl-item:first-child .cl-tl-dot{background:#2563EB;box-shadow:0 0 0 2px #2563EB,0 0 12px rgba(34,211,238,.7)}
+    .cl-sql-box{background:#060A14;color:#CBD5E1;border:1px solid rgba(148,163,184,.2);border-radius:12px;font-size:.78rem;padding:1rem;overflow-x:auto;max-height:260px}
+    .cl-pill-demo{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:.2rem .55rem;border-radius:6px;background:rgba(245,158,11,.15);color:#FCD34D;border:1px solid rgba(245,158,11,.3)}
+    @media print{.no-print,.cl-nav,.cl-demo-banner{display:none!important}body,.cl-pub,.cl-app-wrap{background:#fff!important;color:#000!important}}
+  </style>
+</head>
+<body class="cl-pub">
+  <div class="cl-demo-banner no-print">
+    <i class="bi bi-info-circle me-1"></i>
+    <strong>Permanent Live Portfolio Demo</strong> &middot; Simulated browser mode (all edits saved in your <code>localStorage</code>). Full production backend runs on <strong>ASP.NET MVC 5.3 (.NET 4.8) + Azure App Service + 13-table Azure SQL Database</strong>.
+  </div>
+
+  <!-- Top Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark cl-nav no-print">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white fw-bold" href="#" onclick="switchView('landing');return false;">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#2563EB"/><path d="M11 24L20 12L29 24" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 27H26" stroke="#22D3EE" stroke-width="2.8" stroke-linecap="round"/><circle cx="20" cy="12" r="2.6" fill="#22D3EE"/></svg>
+        <span>Cargo<span style="color:#22D3EE;">Link</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#clTopNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="clTopNav">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a class="nav-link active" data-nav="landing" onclick="switchView('landing')">Overview</a></li>
+          <li class="nav-item"><a class="nav-link" data-nav="track" onclick="switchView('track')">Track Shipment</a></li>
+          <li class="nav-item"><a class="nav-link" data-nav="dashboard" onclick="switchView('dashboard')">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" data-nav="shipments" onclick="switchView('shipments')">Shipments</a></li>
+          <li class="nav-item"><a class="nav-link" data-nav="map" onclick="switchView('map')">Live Map</a></li>
+          <li class="nav-item"><a class="nav-link" data-nav="warehouses" onclick="switchView('warehouses')">Warehouses</a></li>
+          <li class="nav-item"><a class="nav-link" data-nav="architecture" onclick="switchView('architecture')">Azure Stack</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+          <select id="roleSelect" class="form-select form-select-sm bg-dark text-info border-secondary cl-mono" style="width:auto;font-size:.75rem;" onchange="setRole(this.value)" title="Simulate RBAC role">
+            <option value="Administrator">Role: Administrator</option>
+            <option value="LogisticsManager">Role: Logistics Manager</option>
+            <option value="Dispatcher">Role: Dispatcher</option>
+            <option value="WarehouseOperator">Role: Warehouse Op</option>
+            <option value="TrackingViewer">Role: Tracking Viewer</option>
+          </select>
+          <button class="btn btn-sm cl-btn-ghost" onclick="toggleTheme()" title="Toggle Light/Dark inside Console"><i id="themeIco" class="bi bi-moon-stars"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 1. LANDING VIEW -->
+  <section id="view-landing" class="view-section active">
+    <div class="cl-hero">
+      <div class="container">
+        <div class="row align-items-center gy-5">
+          <div class="col-lg-6">
+            <div class="cl-eyebrow mb-3"><span class="cl-pulse"></span><span>CargoLink Logistics OS &middot; v3.2 Azure SQL Edition</span></div>
+            <h1 class="cl-hero-title mb-3">Move Smarter.<br/><span class="cl-grad">Track Everything.</span></h1>
+            <p class="fs-6 mb-4" style="color:#94A3B8;max-width:500px;line-height:1.65;">
+              Enterprise logistics management and shipment tracking portal built on <strong>ASP.NET MVC 5.3 (.NET Framework 4.8)</strong>, deployed to <strong>Microsoft Azure Windows App Service</strong> with a <strong>13-table Azure SQL Database</strong> and 5-role backend RBAC.
+            </p>
+            <div class="d-flex flex-wrap gap-3 mb-4">
+              <button class="btn cl-btn-pri btn-lg px-4" onclick="switchView('dashboard')">Open Live Dashboard &rarr;</button>
+              <button class="btn cl-btn-ghost btn-lg px-4" onclick="switchView('track')"><i class="bi bi-radar me-2"></i>Track a Shipment</button>
+            </div>
+            <div class="d-flex flex-wrap gap-3 small" style="color:#94A3B8;">
+              <span><i class="bi bi-shield-check text-info me-1"></i>5-Role RBAC</span>
+              <span><i class="bi bi-database-check text-info me-1"></i>Azure SQL 13 Tables</span>
+              <span class="cl-pill-demo">Simulated Demo Telemetry</span>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="cl-frame">
+              <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom border-secondary border-opacity-25" style="background:#060A14;">
+                <div class="d-flex align-items-center gap-2"><span style="width:9px;height:9px;border-radius:50%;background:#EF4444"></span><span style="width:9px;height:9px;border-radius:50%;background:#F59E0B"></span><span style="width:9px;height:9px;border-radius:50%;background:#22C55E"></span><span class="cl-mono small text-secondary ms-2">live-corridor / IN-NET</span></div>
+                <span class="cl-pill-demo">Simulated</span>
+              </div>
+              <div class="p-3 position-relative">
+                <svg viewBox="0 0 540 300" style="width:100%;height:auto;display:block;">
+                  <defs><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#22D3EE" stop-opacity=".55"/><stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/></radialGradient></defs>
+                  <circle cx="270" cy="150" r="95" stroke="rgba(148,163,184,.08)" fill="none"/><circle cx="270" cy="150" r="145" stroke="rgba(148,163,184,.05)" fill="none"/>
+                  <path d="M120 168 Q185 92 245 68" stroke="#2563EB" stroke-width="2.4" fill="none" class="cl-route-dash"/>
+                  <path d="M245 68 Q350 90 425 138" stroke="#22D3EE" stroke-width="2.4" fill="none" class="cl-route-dash"/>
+                  <path d="M120 168 Q195 212 268 242" stroke="#22D3EE" stroke-width="2.2" fill="none" class="cl-route-dash"/>
+                  <path d="M268 242 Q355 208 425 138" stroke="#2563EB" stroke-width="2.2" fill="none" class="cl-route-dash"/>
+                  <path d="M120 168 Q200 170 262 174" stroke="#60A5FA" stroke-width="1.8" fill="none" class="cl-route-dash"/>
+                  <circle r="4.8" fill="#22D3EE"><animateMotion dur="5s" repeatCount="indefinite" path="M120 168 Q185 92 245 68"/></circle>
+                  <circle r="4.5" fill="#60A5FA"><animateMotion dur="6s" repeatCount="indefinite" path="M245 68 Q350 90 425 138"/></circle>
+                  <circle r="4.5" fill="#22D3EE"><animateMotion dur="5.5s" repeatCount="indefinite" path="M120 168 Q195 212 268 242"/></circle>
+                  <g transform="translate(120,168)"><circle r="22" fill="url(#hg)"/><circle r="6" fill="#22D3EE" stroke="#060A14" stroke-width="2"/><text y="22" text-anchor="middle" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono">BOM-01</text></g>
+                  <g transform="translate(245,68)"><circle r="22" fill="url(#hg)"/><circle r="6.5" fill="#2563EB" stroke="#22D3EE" stroke-width="2"/><text y="-14" text-anchor="middle" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono">DEL-02</text></g>
+                  <g transform="translate(425,138)"><circle r="20" fill="url(#hg)"/><circle r="6" fill="#22D3EE" stroke="#060A14" stroke-width="2"/><text y="22" text-anchor="middle" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono">CCU-05</text></g>
+                  <g transform="translate(262,174)"><circle r="18" fill="url(#hg)"/><circle r="5.5" fill="#60A5FA" stroke="#060A14" stroke-width="2"/><text y="20" text-anchor="middle" fill="#CBD5E1" font-size="10" font-family="JetBrains Mono">HYD-06</text></g>
+                  <g transform="translate(268,242)"><circle r="20" fill="url(#hg)"/><circle r="6" fill="#22D3EE" stroke="#060A14" stroke-width="2"/><text y="22" text-anchor="middle" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono">BLR-04</text></g>
+                </svg>
+                <div class="d-flex flex-wrap justify-content-between gap-2 mt-2 small px-1">
+                  <span class="cl-mono text-info" id="heroStatText">18 Active Shipments &middot; 8 Regional Hubs</span>
+                  <span class="cl-mono text-success">PBKDF2-SHA256 &middot; Zero Secrets Exposed</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cl-marquee"><div class="cl-marquee-track cl-mono">
+      <span>ASP.NET MVC 5.3</span><span>.NET Framework 4.8</span><span>Azure Windows App Service</span><span>Azure SQL Database (13 Tables)</span><span>Entra ID IAM RBAC</span><span>PBKDF2-SHA256 Auth</span><span>Code-39 SVG Waybills</span><span>Leaflet &amp; Chart.js</span>
+      <span>ASP.NET MVC 5.3</span><span>.NET Framework 4.8</span><span>Azure Windows App Service</span><span>Azure SQL Database (13 Tables)</span><span>Entra ID IAM RBAC</span><span>PBKDF2-SHA256 Auth</span><span>Code-39 SVG Waybills</span><span>Leaflet &amp; Chart.js</span>
+    </div></div>
+    <div class="container py-5">
+      <div class="row g-3">
+        <div class="col-md-4"><div class="cl-frame p-4 h-100"><i class="bi bi-cloud-check text-info fs-3 mb-2 d-block"></i><h5 class="fw-bold">Phase 1 &middot; Cloud Governance</h5><p class="small mb-0" style="color:#94A3B8;">Resource Group <code class="cl-mono text-info">rg-cargolink-dev</code> tagged for CostCenter/Stage with Entra ID group <code class="cl-mono text-info">CargoLink-Devs</code> scoped to Website Contributor.</p></div></div>
+        <div class="col-md-4"><div class="cl-frame p-4 h-100"><i class="bi bi-window-stack text-primary fs-3 mb-2 d-block"></i><h5 class="fw-bold">Phase 2 &middot; Live Web App</h5><p class="small mb-0" style="color:#94A3B8;">ASP.NET MVC 5.3 on Windows App Service deployed via Visual Studio Publish Profile with hardened cookies, anti-forgery handling, and cache-busted assets.</p></div></div>
+        <div class="col-md-4"><div class="cl-frame p-4 h-100"><i class="bi bi-database-fill-check text-success fs-3 mb-2 d-block"></i><h5 class="fw-bold">Phase 3 &middot; Azure SQL</h5><p class="small mb-0" style="color:#94A3B8;">Dual-mode <code class="cl-mono text-info">System.Data.SqlClient</code> repository auto-bootstraps 13 relational tables + indexes and gracefully falls back to <code class="cl-mono">App_Data</code> JSON.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PUBLIC TRACKER -->
+  <section id="view-track" class="view-section">
+    <div class="container py-5" style="min-height:80vh;">
+      <div class="text-center mb-4">
+        <div class="cl-eyebrow mb-2">Customer Portal &middot; Privacy Redacted</div>
+        <h2 class="fw-bold">Track Your Shipment</h2>
+        <p class="small" style="color:#94A3B8;">Try <button class="btn btn-sm btn-link text-info p-0 cl-mono" onclick="trackQuick('CLNK-482910')">CLNK-482910</button>, <button class="btn btn-sm btn-link text-info p-0 cl-mono" onclick="trackQuick('CLNK-610492')">CLNK-610492</button>, or <button class="btn btn-sm btn-link text-info p-0 cl-mono" onclick="trackQuick('CLNK-304815')">CLNK-304815</button></p>
+      </div>
+      <div class="cl-frame p-4 mx-auto mb-4" style="max-width:780px;">
+        <form onsubmit="doTrack();return false;" class="row g-2">
+          <div class="col-sm-9"><input id="trackInput" value="CLNK-482910" class="form-control form-control-lg bg-dark text-white border-secondary cl-mono" placeholder="Container ID or Manifest No..." /></div>
+          <div class="col-sm-3"><button class="btn cl-btn-pri btn-lg w-100" type="submit">Track</button></div>
+        </form>
+      </div>
+      <div id="trackResult" class="mx-auto" style="max-width:860px;"></div>
+    </div>
+  </section>
+
+  <!-- 3. DASHBOARD -->
+  <section id="view-dashboard" class="view-section">
+    <div class="cl-app-wrap">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 pb-3 mb-4 border-bottom" style="border-color:var(--app-border)!important;">
+          <div>
+            <div class="small fw-bold text-uppercase text-primary" style="letter-spacing:.08em;">Command Center</div>
+            <h2 class="fw-bold mb-0">Operations Overview</h2>
+            <div class="small" style="color:var(--app-muted);">Active Role: <span id="dashRoleLabel" class="fw-semibold text-primary">Administrator</span> &middot; <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Demo Analytics</span></div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-primary" onclick="exportCsv()"><i class="bi bi-download me-1"></i>Export CSV</button>
+            <button id="dashNewBtn" class="btn btn-sm btn-primary" onclick="openCreateModal()"><i class="bi bi-plus-lg me-1"></i>New Shipment</button>
+          </div>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6 col-xl-3"><div class="cl-kpi-hero h-100"><div class="small text-uppercase fw-bold" style="color:#93C5FD;">Total Freight</div><div class="cl-kpi-val mt-2" id="kpiTotal">0</div><div class="small mt-2" style="color:#CBD5E1;" id="kpiWeight">0 MT across 8 hubs</div></div></div>
+          <div class="col-md-6 col-xl-3"><div class="cl-kpi-hero h-100" style="background:linear-gradient(135deg,#0C1F3A,#0E3A5F);"><div class="small text-uppercase fw-bold" style="color:#67E8F9;">On-Time SLA</div><div class="cl-kpi-val mt-2" id="kpiSla">0%</div><div class="small mt-2" style="color:#CBD5E1;" id="kpiDeliv">0 delivered</div></div></div>
+          <div class="col-md-3 col-xl-2"><div class="cl-card p-3 h-100"><div class="small fw-bold text-uppercase" style="color:var(--app-muted);font-size:.68rem;">Active</div><div class="cl-kpi-val mt-2" id="kpiActive">0</div></div></div>
+          <div class="col-md-3 col-xl-2"><div class="cl-card p-3 h-100"><div class="small fw-bold text-uppercase" style="color:var(--app-muted);font-size:.68rem;">In Transit</div><div class="cl-kpi-val text-primary mt-2" id="kpiTransit">0</div></div></div>
+          <div class="col-md-6 col-xl-2"><div class="cl-card p-3 h-100"><div class="small fw-bold text-uppercase" style="color:var(--app-muted);font-size:.68rem;">Delayed</div><div class="cl-kpi-val text-danger mt-2" id="kpiDelayed">0</div></div></div>
+        </div>
+        <div class="row g-4 mb-4">
+          <div class="col-lg-8"><div class="cl-card p-4 h-100"><h6 class="fw-bold mb-1">Weekly Shipment Activity (Demo Series)</h6><div style="height:240px;"><canvas id="actChart"></canvas></div></div></div>
+          <div class="col-lg-4"><div class="cl-card p-4 h-100"><h6 class="fw-bold mb-1">Status Distribution</h6><div style="height:240px;"><canvas id="perfChart"></canvas></div></div></div>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-7"><div class="cl-card p-4"><h6 class="fw-bold mb-3">Critical Alerts (Delayed / Customs)</h6><div id="alertsList" class="vstack gap-2"></div></div></div>
+          <div class="col-lg-5"><div class="cl-card p-4"><h6 class="fw-bold mb-3">Regional Hub Utilization</h6><div id="dashHubs" class="vstack gap-3 small"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SHIPMENTS CRUD -->
+  <section id="view-shipments" class="view-section">
+    <div class="cl-app-wrap">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 pb-3 mb-4 border-bottom" style="border-color:var(--app-border)!important;">
+          <div><div class="small fw-bold text-uppercase text-primary">Operations</div><h2 class="fw-bold mb-0">Shipment Management</h2></div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary" onclick="resetDemoData()">Reset Demo Data</button>
+            <button class="btn btn-sm btn-outline-primary" onclick="exportCsv()">CSV Export</button>
+            <button id="shipNewBtn" class="btn btn-sm btn-primary" onclick="openCreateModal()">+ New Shipment</button>
+          </div>
+        </div>
+        <div class="cl-card p-3 mb-3">
+          <div class="row g-2">
+            <div class="col-md-5"><input id="fltSearch" class="form-control form-control-sm" placeholder="Search container, manifest, carrier, cargo..." oninput="renderShipments()" /></div>
+            <div class="col-6 col-md-3"><select id="fltStatus" class="form-select form-select-sm" onchange="renderShipments()"><option value="">All Statuses</option><option>Scheduled</option><option>Dispatched</option><option>In Transit</option><option>At Customs</option><option>Out for Delivery</option><option>Delayed</option><option>Delivered</option></select></div>
+            <div class="col-6 col-md-2"><select id="fltWh" class="form-select form-select-sm" onchange="renderShipments()"><option value="">All Hubs</option></select></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-outline-secondary w-100" onclick="clearFilters()">Clear</button></div>
+          </div>
+        </div>
+        <div class="cl-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle small">
+              <thead><tr><th>Container</th><th>Route</th><th>Carrier / Cargo</th><th>Status</th><th>Progress</th><th>Priority</th><th class="text-end">Actions</th></tr></thead>
+              <tbody id="shipRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LIVE MAP -->
+  <section id="view-map" class="view-section">
+    <div class="cl-app-wrap">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 pb-3 mb-3 border-bottom" style="border-color:var(--app-border)!important;">
+          <div><div class="small fw-bold text-uppercase text-primary">Simulated Corridor Interpolation</div><h2 class="fw-bold mb-0">Live Tracking Console</h2></div>
+          <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Demo GPS Positions</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-8"><div class="cl-card p-2"><div id="liveMap" style="height:500px;border-radius:10px;"></div></div></div>
+          <div class="col-lg-4"><div class="cl-card p-3" id="mapSide" style="height:518px;overflow-y:auto;"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. WAREHOUSES -->
+  <section id="view-warehouses" class="view-section">
+    <div class="cl-app-wrap">
+      <div class="container">
+        <div class="pb-3 mb-4 border-bottom" style="border-color:var(--app-border)!important;"><div class="small fw-bold text-uppercase text-primary">Network</div><h2 class="fw-bold mb-0">Regional Warehouses (8 Hubs)</h2></div>
+        <div class="row g-3" id="whGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. AZURE ARCHITECTURE -->
+  <section id="view-architecture" class="view-section">
+    <div class="container py-5">
+      <div class="cl-eyebrow mb-2">Cloud Architecture</div>
+      <h2 class="fw-bold mb-2">End-to-End Azure Deployment (Phases 1&ndash;3)</h2>
+      <p class="small mb-4" style="color:#94A3B8;max-width:720px;">This static page stays live forever on GitHub Pages even after free-tier Azure subscriptions expire. Below is the exact production architecture implemented in the full Visual Studio ASP.NET MVC 5.3 (.NET Framework 4.8) source code.</p>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="cl-frame p-4 h-100"><h6 class="text-info cl-mono">PHASE 1 &middot; GOVERNANCE</h6><ul class="small ps-3 mb-0" style="color:#CBD5E1;line-height:1.8;"><li>Resource Group: <code>rg-cargolink-dev</code></li><li>Tags: <code>App=CargoLink</code>, <code>CostCenter=Logistics</code>, <code>Stage=Dev-Test</code></li><li>Entra ID Group: <code>CargoLink-Devs</code></li><li>Scoped IAM: <code>Website Contributor</code></li></ul></div></div>
+        <div class="col-md-4"><div class="cl-frame p-4 h-100"><h6 class="text-primary cl-mono">PHASE 2 &middot; APP SERVICE</h6><ul class="small ps-3 mb-0" style="color:#CBD5E1;line-height:1.8;"><li>Windows App Service Plan (.NET v4.8)</li><li>ASP.NET MVC 5.3 / Razor 3.3</li><li>Visual Studio Publish Profile deploy</li><li>PBKDF2-SHA256 + 5-Role Backend RBAC</li><li>Login throttling + CSRF + HttpOnly cookies</li></ul></div></div>
+        <div class="col-md-4"><div class="cl-frame p-4 h-100"><h6 class="text-success cl-mono">PHASE 3 &middot; AZURE SQL</h6><ul class="small ps-3 mb-0" style="color:#CBD5E1;line-height:1.8;"><li>Built-in <code>System.Data.SqlClient</code></li><li>13-table idempotent DDL + indexes</li><li>Auto-bootstrap &amp; initial seeding</li><li>Transactions for Shipment/Events/Docs</li><li>Safe fallback to <code>App_Data/*.json</code></li></ul></div></div>
+      </div>
+      <div class="cl-frame p-4">
+        <h6 class="fw-bold mb-2">13 Relational Tables in <code>Data/CargoLinkSqlSchema.sql</code></h6>
+        <pre class="cl-sql-box cl-mono mb-0">Roles (5 RBAC roles)   Users (PBKDF2-SHA256)     Warehouses (8 hubs)
+Drivers                Vehicles                  Containers
+Shipments              Dispatches                ShipmentEvents
+Notifications          Documents                 AuditLogs
+ShipmentInquiries</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Detail / Waybill Modal -->
+  <div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content" style="background:var(--app-surface);color:var(--app-text);">
+        <div class="modal-header"><h5 class="modal-title cl-mono fw-bold" id="dmTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body" id="dmBody"></div>
+        <div class="modal-footer no-print">
+          <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print Waybill</button>
+          <button class="btn btn-sm btn-primary" id="dmAdvanceBtn">Advance Status</button>
+          <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Shipment Modal -->
+  <div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" onsubmit="createShipment();return false;" style="background:var(--app-surface);color:var(--app-text);">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Register Shipment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body row g-2 small">
+          <div class="col-6"><label class="form-label fw-semibold">Container ID</label><input id="csCid" class="form-control form-control-sm cl-mono" required pattern="[A-Za-z]{4}-[0-9]{6}" placeholder="CLNK-990101" /></div>
+          <div class="col-6"><label class="form-label fw-semibold">Priority</label><select id="csPri" class="form-select form-select-sm"><option>Standard</option><option>Express</option><option>Critical</option></select></div>
+          <div class="col-6"><label class="form-label fw-semibold">Origin Hub</label><select id="csOrig" class="form-select form-select-sm"></select></div>
+          <div class="col-6"><label class="form-label fw-semibold">Destination Hub</label><select id="csDest" class="form-select form-select-sm"></select></div>
+          <div class="col-12"><label class="form-label fw-semibold">Carrier</label><input id="csCar" class="form-control form-control-sm" required value="BlueDart Freight Rail" /></div>
+          <div class="col-8"><label class="form-label fw-semibold">Cargo Description</label><input id="csDesc" class="form-control form-control-sm" required placeholder="Cloud Server Modules" /></div>
+          <div class="col-4"><label class="form-label fw-semibold">Weight (MT)</label><input id="csWt" type="number" step="0.1" min="0.1" value="16.5" class="form-control form-control-sm" /></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Create Shipment</button></div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="py-4 text-center small no-print" style="background:#040711;color:#94A3B8;border-top:1px solid rgba(148,163,184,.12);">
+    <strong class="text-white">CargoLink</strong> &middot; Move Smarter. Track Everything. &middot; ASP.NET MVC 5.3 (.NET 4.8) + Azure App Service + Azure SQL Database &middot; Permanent Static Portfolio Demo
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    var WAREHOUSES = [{"Code": "BOM-01", "Name": "Mumbai JNPT Hub", "City": "Navi Mumbai", "Region": "West", "ManagerName": "Rajesh Deshmukh", "OperationalStatus": "Operational", "Latitude": 18.949, "Longitude": 72.9522, "Capacity": 420, "UtilizedUnits": 248}, {"Code": "DEL-02", "Name": "Delhi NCR Inland Depot", "City": "Gurugram", "Region": "North", "ManagerName": "Vikram Kulkarni", "OperationalStatus": "High Load", "Latitude": 28.4595, "Longitude": 77.0266, "Capacity": 380, "UtilizedUnits": 296}, {"Code": "MAA-03", "Name": "Chennai Port Terminal", "City": "Chennai", "Region": "South", "ManagerName": "Karthik Nair", "OperationalStatus": "Operational", "Latitude": 13.0827, "Longitude": 80.2707, "Capacity": 350, "UtilizedUnits": 195}, {"Code": "BLR-04", "Name": "Bengaluru South Fulfillment", "City": "Bengaluru", "Region": "South", "ManagerName": "Deepak Rao", "OperationalStatus": "Operational", "Latitude": 12.9716, "Longitude": 77.5946, "Capacity": 310, "UtilizedUnits": 184}, {"Code": "CCU-05", "Name": "Kolkata Haldia Gateway", "City": "Kolkata", "Region": "East", "ManagerName": "Sourav Banerjee", "OperationalStatus": "High Load", "Latitude": 22.5726, "Longitude": 88.3639, "Capacity": 260, "UtilizedUnits": 202}, {"Code": "HYD-06", "Name": "Hyderabad Shamshabad Cargo", "City": "Hyderabad", "Region": "South-Central", "ManagerName": "Sneha Reddy", "OperationalStatus": "Operational", "Latitude": 17.385, "Longitude": 78.4867, "Capacity": 290, "UtilizedUnits": 150}, {"Code": "AMD-07", "Name": "Ahmedabad Sanand Park", "City": "Ahmedabad", "Region": "West", "ManagerName": "Manish Patel", "OperationalStatus": "Operational", "Latitude": 23.0225, "Longitude": 72.5714, "Capacity": 240, "UtilizedUnits": 118}, {"Code": "COK-08", "Name": "Kochi Vallarpadam Hub", "City": "Kochi", "Region": "South", "ManagerName": "Arjun Menon", "OperationalStatus": "Operational", "Latitude": 9.9312, "Longitude": 76.2673, "Capacity": 210, "UtilizedUnits": 104}];
+    var SEED_SHIPMENTS = [{"ContainerId": "CLNK-482910", "ManifestNo": "MNF-2612-1041", "OriginWarehouse": "BOM-01", "DestinationWarehouse": "DEL-02", "Carrier": "BlueDart Freight Rail", "CargoDescription": "Industrial Electronics & Cloud Server Racks", "ContainerType": "40ft High Cube", "WeightTons": 21.4, "DockBay": "Bay B4", "Priority": "Express", "Status": "In Transit", "CurrentLocation": "Vadodara Rail Corridor, GJ", "DispatchTimeUtc": "2026-12-29T14:00:00Z", "EtaUtc": "2026-12-30T19:30:00Z", "LastUpdatedUtc": "2026-12-30T06:20:00Z", "DispatcherName": "R. Sharma", "Events": [{"TimestampUtc": "2026-12-30T06:20:00Z", "Location": "Vadodara Rail Corridor, GJ", "Status": "In Transit", "Note": "RFID scan cleared at freight corridor KM-392; running on schedule."}, {"TimestampUtc": "2026-12-29T21:10:00Z", "Location": "Surat Interchange Yard", "Status": "In Transit", "Note": "Locomotive crew handover completed."}, {"TimestampUtc": "2026-12-29T14:00:00Z", "Location": "Mumbai JNPT Hub", "Status": "Scheduled", "Note": "Seal #SL-88412 verified and container loaded at Bay B4."}], "SealNumber": "SL-88410", "ReceiverName": "Ananya Verma", "ShipmentId": "SHP-2001"}, {"ContainerId": "CLNK-739204", "ManifestNo": "MNF-2612-1042", "OriginWarehouse": "MAA-03", "DestinationWarehouse": "BLR-04", "Carrier": "Mahindra Logistics Fleet", "CargoDescription": "Automotive EV Battery Modules", "ContainerType": "40ft Reefer", "WeightTons": 18.7, "DockBay": "Bay C2", "Priority": "Critical", "Status": "Out for Delivery", "CurrentLocation": "Hosur Highway Toll Plaza, TN", "DispatchTimeUtc": "2026-12-29T20:00:00Z", "EtaUtc": "2026-12-30T09:00:00Z", "LastUpdatedUtc": "2026-12-30T06:45:00Z", "DispatcherName": "K. Nair", "Events": [{"TimestampUtc": "2026-12-30T06:45:00Z", "Location": "Hosur Highway Toll Plaza, TN", "Status": "Out for Delivery", "Note": "Final-mile convoy approaching Bengaluru South gate; temp steady at 18C."}, {"TimestampUtc": "2026-12-30T02:15:00Z", "Location": "Krishnagiri Hub", "Status": "In Transit", "Note": "Reefer telemetry check passed."}, {"TimestampUtc": "2026-12-29T20:00:00Z", "Location": "Chennai Port Terminal", "Status": "Scheduled", "Note": "Cleared hazardous-grade battery safety checklist."}], "SealNumber": "SL-88411", "TemperatureC": 18.0, "ShipmentId": "SHP-2002"}, {"ContainerId": "CLNK-551823", "ManifestNo": "MNF-2612-1043", "OriginWarehouse": "COK-08", "DestinationWarehouse": "BOM-01", "Carrier": "Maersk Coastal Feeder", "CargoDescription": "Cold-Chain Pharmaceuticals & Vaccines", "ContainerType": "40ft Reefer", "WeightTons": 14.2, "DockBay": "Bay R1", "Priority": "Critical", "Status": "At Customs", "CurrentLocation": "JNPT Customs Bonded Zone 3", "DispatchTimeUtc": "2026-12-27T11:30:00Z", "EtaUtc": "2026-12-30T15:00:00Z", "LastUpdatedUtc": "2026-12-30T05:55:00Z", "DispatcherName": "A. Menon", "Events": [{"TimestampUtc": "2026-12-30T05:55:00Z", "Location": "JNPT Customs Bonded Zone 3", "Status": "At Customs", "Note": "Temperature certificate uploaded; awaiting final inspector sign-off."}, {"TimestampUtc": "2026-12-29T16:40:00Z", "Location": "Mumbai JNPT Port", "Status": "In Transit", "Note": "Vessel berthed and container offloaded to cold bay."}, {"TimestampUtc": "2026-12-27T11:30:00Z", "Location": "Kochi Vallarpadam Hub", "Status": "Scheduled", "Note": "Reefer unit set to 4.0C and dispatched via coastal feeder."}], "SealNumber": "SL-88412", "ReceiverName": "Ananya Verma", "TemperatureC": 3.8, "ShipmentId": "SHP-2003"}, {"ContainerId": "CLNK-610492", "ManifestNo": "MNF-2612-1044", "OriginWarehouse": "DEL-02", "DestinationWarehouse": "CCU-05", "Carrier": "CONCOR Express", "CargoDescription": "Consumer Apparel & Retail Cartons", "ContainerType": "40ft High Cube", "WeightTons": 19.6, "DockBay": "Bay D6", "Priority": "Standard", "Status": "Delayed", "CurrentLocation": "Kanpur Rail Junction, UP", "DispatchTimeUtc": "2026-12-28T06:00:00Z", "EtaUtc": "2026-12-31T08:00:00Z", "LastUpdatedUtc": "2026-12-30T06:10:00Z", "DispatcherName": "V. Kulkarni", "Events": [{"TimestampUtc": "2026-12-30T06:10:00Z", "Location": "Kanpur Rail Junction, UP", "Status": "Delayed", "Note": "Dense winter fog advisory; rail corridor speed restricted (+4 hr ETA impact)."}, {"TimestampUtc": "2026-12-29T04:20:00Z", "Location": "Aligarh Freight Siding", "Status": "In Transit", "Note": "Departed siding after routine axle check."}, {"TimestampUtc": "2026-12-28T06:00:00Z", "Location": "Delhi NCR Inland Depot", "Status": "Scheduled", "Note": "Dispatched from Bay D6."}], "SealNumber": "SL-88413", "ShipmentId": "SHP-2004"}, {"ContainerId": "CLNK-304815", "ManifestNo": "MNF-2612-1045", "OriginWarehouse": "HYD-06", "DestinationWarehouse": "MAA-03", "Carrier": "Delhivery Surface Line", "CargoDescription": "Precision Medical Imaging Devices", "ContainerType": "20ft Dry", "WeightTons": 9.8, "DockBay": "Bay A3", "Priority": "Express", "Status": "Delivered", "CurrentLocation": "Chennai Port Terminal", "DispatchTimeUtc": "2026-12-28T13:00:00Z", "EtaUtc": "2026-12-29T18:00:00Z", "LastUpdatedUtc": "2026-12-29T17:42:00Z", "DispatcherName": "S. Reddy", "Events": [{"TimestampUtc": "2026-12-29T17:42:00Z", "Location": "Chennai Port Terminal", "Status": "Delivered", "Note": "POD signed by receiving supervisor P. Venkatesh (18 min early)."}, {"TimestampUtc": "2026-12-29T12:15:00Z", "Location": "Nellore Bypass, AP", "Status": "Out for Delivery", "Note": "Final leg truck cleared Nellore toll."}, {"TimestampUtc": "2026-12-28T13:00:00Z", "Location": "Hyderabad Shamshabad Cargo", "Status": "Scheduled", "Note": "Shock-sensor seal armed before departure."}], "SealNumber": "SL-88414", "ReceiverName": "Ananya Verma", "PodSignedBy": "P. Venkatesh (Receiving Lead)", "PodDeliveredAtUtc": "2026-12-29T17:42:00Z", "PodNote": "Full cargo verified intact with matching seal.", "ShipmentId": "SHP-2005"}, {"ContainerId": "CLNK-892341", "ManifestNo": "MNF-2612-1046", "OriginWarehouse": "AMD-07", "DestinationWarehouse": "BOM-01", "Carrier": "TCI Freight", "CargoDescription": "Solar Inverter Assemblies & Switchgear", "ContainerType": "20ft Dry", "WeightTons": 12.5, "DockBay": "Bay E2", "Priority": "Standard", "Status": "Scheduled", "CurrentLocation": "Ahmedabad Sanand Park", "DispatchTimeUtc": "2026-12-30T11:00:00Z", "EtaUtc": "2026-12-31T06:00:00Z", "LastUpdatedUtc": "2026-12-30T06:00:00Z", "DispatcherName": "M. Patel", "Events": [{"TimestampUtc": "2026-12-30T06:00:00Z", "Location": "Ahmedabad Sanand Park", "Status": "Scheduled", "Note": "Container staged at Bay E2; tractor unit assigned."}], "SealNumber": "SL-88415", "ShipmentId": "SHP-2006"}, {"ContainerId": "CLNK-447120", "ManifestNo": "MNF-2612-1047", "OriginWarehouse": "BLR-04", "DestinationWarehouse": "HYD-06", "Carrier": "Gati KWE Express", "CargoDescription": "Aerospace Machined Components", "ContainerType": "20ft Dry", "WeightTons": 7.9, "DockBay": "Bay A1", "Priority": "Express", "Status": "In Transit", "CurrentLocation": "Anantapur NH-44 Checkpoint, AP", "DispatchTimeUtc": "2026-12-30T01:30:00Z", "EtaUtc": "2026-12-30T14:30:00Z", "LastUpdatedUtc": "2026-12-30T06:35:00Z", "DispatcherName": "D. Rao", "Events": [{"TimestampUtc": "2026-12-30T06:35:00Z", "Location": "Anantapur NH-44 Checkpoint, AP", "Status": "In Transit", "Note": "On schedule along NH-44 northbound."}, {"TimestampUtc": "2026-12-30T01:30:00Z", "Location": "Bengaluru South Fulfillment", "Status": "Scheduled", "Note": "Priority cargo cleared gate inspection."}], "SealNumber": "SL-88416", "ShipmentId": "SHP-2007"}, {"ContainerId": "CLNK-918273", "ManifestNo": "MNF-2612-1048", "OriginWarehouse": "CCU-05", "DestinationWarehouse": "MAA-03", "Carrier": "Allcargo Coastal Line", "CargoDescription": "Steel Fasteners & Heavy Hardware Pallets", "ContainerType": "20ft Open Top", "WeightTons": 24.1, "DockBay": "Bay F4", "Priority": "Standard", "Status": "In Transit", "CurrentLocation": "Visakhapatnam Coastal Waypoint", "DispatchTimeUtc": "2026-12-28T17:00:00Z", "EtaUtc": "2026-12-31T04:00:00Z", "LastUpdatedUtc": "2026-12-30T04:50:00Z", "DispatcherName": "S. Banerjee", "Events": [{"TimestampUtc": "2026-12-30T04:50:00Z", "Location": "Visakhapatnam Coastal Waypoint", "Status": "In Transit", "Note": "Coastal barge cleared port transit lane."}, {"TimestampUtc": "2026-12-28T17:00:00Z", "Location": "Kolkata Haldia Gateway", "Status": "Scheduled", "Note": "Open-top tarpaulin seal inspected and departed."}], "SealNumber": "SL-88417", "ShipmentId": "SHP-2008"}, {"ContainerId": "CLNK-128490", "ManifestNo": "MNF-2612-1049", "OriginWarehouse": "BOM-01", "DestinationWarehouse": "AMD-07", "Carrier": "VRL Logistics", "CargoDescription": "Specialty Polymers & Packaging Resins", "ContainerType": "40ft High Cube", "WeightTons": 22.8, "DockBay": "Bay B1", "Priority": "Standard", "Status": "Delivered", "CurrentLocation": "Ahmedabad Sanand Park", "DispatchTimeUtc": "2026-12-28T08:00:00Z", "EtaUtc": "2026-12-29T07:00:00Z", "LastUpdatedUtc": "2026-12-29T06:48:00Z", "DispatcherName": "R. Sharma", "Events": [{"TimestampUtc": "2026-12-29T06:48:00Z", "Location": "Ahmedabad Sanand Park", "Status": "Delivered", "Note": "Unloaded cleanly at Bay E5; empty return scheduled."}, {"TimestampUtc": "2026-12-28T08:00:00Z", "Location": "Mumbai JNPT Hub", "Status": "Scheduled", "Note": "Dispatched northbound on NH-48."}], "SealNumber": "SL-88418", "PodSignedBy": "P. Venkatesh (Receiving Lead)", "PodDeliveredAtUtc": "2026-12-29T06:48:00Z", "PodNote": "Full cargo verified intact with matching seal.", "ShipmentId": "SHP-2009"}, {"ContainerId": "CLNK-665301", "ManifestNo": "MNF-2612-1050", "OriginWarehouse": "DEL-02", "DestinationWarehouse": "AMD-07", "Carrier": "Rivigo Relay Freight", "CargoDescription": "Data Center Cooling Units", "ContainerType": "40ft High Cube", "WeightTons": 16.3, "DockBay": "Bay D2", "Priority": "Express", "Status": "Scheduled", "CurrentLocation": "Delhi NCR Inland Depot", "DispatchTimeUtc": "2026-12-30T14:00:00Z", "EtaUtc": "2026-12-31T20:00:00Z", "LastUpdatedUtc": "2026-12-30T05:30:00Z", "DispatcherName": "V. Kulkarni", "Events": [{"TimestampUtc": "2026-12-30T05:30:00Z", "Location": "Delhi NCR Inland Depot", "Status": "Scheduled", "Note": "Manifest finalized; relay driver assigned."}], "SealNumber": "SL-88419", "ShipmentId": "SHP-2010"}, {"ContainerId": "CLNK-203948", "ManifestNo": "MNF-2612-1051", "OriginWarehouse": "MAA-03", "DestinationWarehouse": "COK-08", "Carrier": "Safexpress Surface", "CargoDescription": "Diagnostic Lab Reagents (Temp Controlled)", "ContainerType": "40ft Reefer", "WeightTons": 11.1, "DockBay": "Bay C5", "Priority": "Critical", "Status": "In Transit", "CurrentLocation": "Coimbatore Bypass, TN", "DispatchTimeUtc": "2026-12-29T18:30:00Z", "EtaUtc": "2026-12-30T12:00:00Z", "LastUpdatedUtc": "2026-12-30T06:40:00Z", "DispatcherName": "K. Nair", "Events": [{"TimestampUtc": "2026-12-30T06:40:00Z", "Location": "Coimbatore Bypass, TN", "Status": "In Transit", "Note": "Cold-chain intact at 2.4C; entering Palakkad pass."}, {"TimestampUtc": "2026-12-29T18:30:00Z", "Location": "Chennai Port Terminal", "Status": "Scheduled", "Note": "Priority clearance completed."}], "SealNumber": "SL-88420", "TemperatureC": 3.8, "ShipmentId": "SHP-2011"}, {"ContainerId": "CLNK-774512", "ManifestNo": "MNF-2612-1052", "OriginWarehouse": "BLR-04", "DestinationWarehouse": "BOM-01", "Carrier": "BlueDart Surface Prime", "CargoDescription": "IoT Smart Metering Hardware", "ContainerType": "20ft Dry", "WeightTons": 8.6, "DockBay": "Bay A4", "Priority": "Standard", "Status": "Out for Delivery", "CurrentLocation": "Panvel Expressway Gate, MH", "DispatchTimeUtc": "2026-12-29T07:00:00Z", "EtaUtc": "2026-12-30T08:30:00Z", "LastUpdatedUtc": "2026-12-30T06:50:00Z", "DispatcherName": "D. Rao", "Events": [{"TimestampUtc": "2026-12-30T06:50:00Z", "Location": "Panvel Expressway Gate, MH", "Status": "Out for Delivery", "Note": "14 km from JNPT Hub receiving dock."}, {"TimestampUtc": "2026-12-29T22:10:00Z", "Location": "Pune Wakad Crossdock", "Status": "In Transit", "Note": "Hub scan cleared."}], "SealNumber": "SL-88421", "ShipmentId": "SHP-2012"}, {"ContainerId": "CLNK-849102", "ManifestNo": "MNF-2612-1053", "OriginWarehouse": "HYD-06", "DestinationWarehouse": "DEL-02", "Carrier": "CONCOR Rail Link", "CargoDescription": "Bulk Pharmaceutical Formulations", "ContainerType": "40ft Reefer", "WeightTons": 17.5, "DockBay": "Bay H2", "Priority": "Express", "Status": "At Customs", "CurrentLocation": "Tughlakabad ICD Clearance Yard", "DispatchTimeUtc": "2026-12-27T19:00:00Z", "EtaUtc": "2026-12-30T16:00:00Z", "LastUpdatedUtc": "2026-12-30T05:15:00Z", "DispatcherName": "S. Reddy", "Events": [{"TimestampUtc": "2026-12-30T05:15:00Z", "Location": "Tughlakabad ICD Clearance Yard", "Status": "At Customs", "Note": "Pending GST e-Waybill re-validation scan."}, {"TimestampUtc": "2026-12-29T13:00:00Z", "Location": "Nagpur Multi-Modal Hub", "Status": "In Transit", "Note": "Cleared central hub junction."}], "SealNumber": "SL-88422", "TemperatureC": 3.8, "ShipmentId": "SHP-2013"}, {"ContainerId": "CLNK-512094", "ManifestNo": "MNF-2612-1054", "OriginWarehouse": "CCU-05", "DestinationWarehouse": "HYD-06", "Carrier": "TCI Freight", "CargoDescription": "Industrial Pumps & Valve Assemblies", "ContainerType": "20ft Open Top", "WeightTons": 20.3, "DockBay": "Bay F1", "Priority": "Standard", "Status": "Delayed", "CurrentLocation": "Cuttack NH-16 Service Depot, OD", "DispatchTimeUtc": "2026-12-28T10:00:00Z", "EtaUtc": "2026-12-31T02:00:00Z", "LastUpdatedUtc": "2026-12-30T04:10:00Z", "DispatcherName": "S. Banerjee", "Events": [{"TimestampUtc": "2026-12-30T04:10:00Z", "Location": "Cuttack NH-16 Service Depot, OD", "Status": "Delayed", "Note": "Tire replacement completed; awaiting convoy escort release (+6 hr ETA)."}, {"TimestampUtc": "2026-12-28T10:00:00Z", "Location": "Kolkata Haldia Gateway", "Status": "Scheduled", "Note": "Flatbed-container combo departed Bay F1."}], "SealNumber": "SL-88423", "ShipmentId": "SHP-2014"}, {"ContainerId": "CLNK-371845", "ManifestNo": "MNF-2612-1055", "OriginWarehouse": "AMD-07", "DestinationWarehouse": "BLR-04", "Carrier": "Delhivery Surface Line", "CargoDescription": "Precision CNC Tooling & Spares", "ContainerType": "20ft Dry", "WeightTons": 10.4, "DockBay": "Bay E1", "Priority": "Standard", "Status": "Delivered", "CurrentLocation": "Bengaluru South Fulfillment", "DispatchTimeUtc": "2026-12-27T09:00:00Z", "EtaUtc": "2026-12-29T11:00:00Z", "LastUpdatedUtc": "2026-12-29T10:25:00Z", "DispatcherName": "M. Patel", "Events": [{"TimestampUtc": "2026-12-29T10:25:00Z", "Location": "Bengaluru South Fulfillment", "Status": "Delivered", "Note": "Signed delivery receipt archived."}], "SealNumber": "SL-88424", "PodSignedBy": "P. Venkatesh (Receiving Lead)", "PodDeliveredAtUtc": "2026-12-29T10:25:00Z", "PodNote": "Full cargo verified intact with matching seal.", "ShipmentId": "SHP-2015"}, {"ContainerId": "CLNK-993016", "ManifestNo": "MNF-2612-1056", "OriginWarehouse": "COK-08", "DestinationWarehouse": "CCU-05", "Carrier": "Maersk Coastal Feeder", "CargoDescription": "Export Spice & Coffee Bean Pallets", "ContainerType": "40ft High Cube", "WeightTons": 19.1, "DockBay": "Bay K2", "Priority": "Standard", "Status": "Scheduled", "CurrentLocation": "Kochi Vallarpadam Hub", "DispatchTimeUtc": "2026-12-30T18:00:00Z", "EtaUtc": "2027-01-03T10:00:00Z", "LastUpdatedUtc": "2026-12-30T03:50:00Z", "DispatcherName": "A. Menon", "Events": [{"TimestampUtc": "2026-12-30T03:50:00Z", "Location": "Kochi Vallarpadam Hub", "Status": "Scheduled", "Note": "Fumigation certificate approved; awaiting berth window."}], "SealNumber": "SL-88425", "ShipmentId": "SHP-2016"}, {"ContainerId": "CLNK-624189", "ManifestNo": "MNF-2612-1057", "OriginWarehouse": "BOM-01", "DestinationWarehouse": "HYD-06", "Carrier": "Mahindra Logistics Fleet", "CargoDescription": "Retail FMCG Dry Goods", "ContainerType": "40ft High Cube", "WeightTons": 23.0, "DockBay": "Bay B3", "Priority": "Standard", "Status": "Delivered", "CurrentLocation": "Hyderabad Shamshabad Cargo", "DispatchTimeUtc": "2026-12-28T05:00:00Z", "EtaUtc": "2026-12-29T04:00:00Z", "LastUpdatedUtc": "2026-12-29T03:55:00Z", "DispatcherName": "R. Sharma", "Events": [{"TimestampUtc": "2026-12-29T03:55:00Z", "Location": "Hyderabad Shamshabad Cargo", "Status": "Delivered", "Note": "Full pallet count verified at Dock H1."}], "SealNumber": "SL-88426", "PodSignedBy": "P. Venkatesh (Receiving Lead)", "PodDeliveredAtUtc": "2026-12-29T03:55:00Z", "PodNote": "Full cargo verified intact with matching seal.", "ShipmentId": "SHP-2017"}, {"ContainerId": "CLNK-408521", "ManifestNo": "MNF-2612-1058", "OriginWarehouse": "DEL-02", "DestinationWarehouse": "BLR-04", "Carrier": "BlueDart Freight Rail", "CargoDescription": "Telecom 5G Base Station Hardware", "ContainerType": "40ft High Cube", "WeightTons": 15.9, "DockBay": "Bay D5", "Priority": "Critical", "Status": "In Transit", "CurrentLocation": "Bhopal Freight Bypass, MP", "DispatchTimeUtc": "2026-12-29T10:00:00Z", "EtaUtc": "2026-12-31T05:30:00Z", "LastUpdatedUtc": "2026-12-30T06:15:00Z", "DispatcherName": "V. Kulkarni", "Events": [{"TimestampUtc": "2026-12-30T06:15:00Z", "Location": "Bhopal Freight Bypass, MP", "Status": "In Transit", "Note": "Express rake on green corridor; no delays reported."}, {"TimestampUtc": "2026-12-29T10:00:00Z", "Location": "Delhi NCR Inland Depot", "Status": "Scheduled", "Note": "Priority dispatch cleared by Operations Lead."}], "SealNumber": "SL-88427", "ShipmentId": "SHP-2018"}];
+    var LS_KEY = "cargolink_portfolio_shipments_v32";
+    var STATUS_PCT = {"Scheduled":12,"Dispatched":28,"In Transit":54,"At Customs":68,"Delayed":48,"Out for Delivery":86,"Delivered":100};
+    var NEXT_STATUS = {"Scheduled":"Dispatched","Dispatched":"In Transit","In Transit":"At Customs","At Customs":"Out for Delivery","Delayed":"In Transit","Out for Delivery":"Delivered","Delivered":"Delivered"};
+    var BADGE_CLS = {"Scheduled":"b-scheduled","Dispatched":"b-dispatched","In Transit":"b-transit","At Customs":"b-customs","Out for Delivery":"b-ofd","Delayed":"b-delayed","Delivered":"b-delivered"};
+
+    var currentRole = "Administrator";
+    var shipments = loadShipments();
+    var actChart, perfChart, liveMapObj;
+
+    function loadShipments(){
+      try { var s = JSON.parse(localStorage.getItem(LS_KEY)); if (Array.isArray(s) && s.length) return s; } catch(e){}
+      return JSON.parse(JSON.stringify(SEED_SHIPMENTS));
+    }
+    function saveShipments(){ try { localStorage.setItem(LS_KEY, JSON.stringify(shipments)); } catch(e){} }
+    function resetDemoData(){ localStorage.removeItem(LS_KEY); shipments = loadShipments(); refreshAll(); }
+    function clearFilters(){ document.getElementById("fltSearch").value=""; document.getElementById("fltStatus").value=""; document.getElementById("fltWh").value=""; renderShipments(); }
+    function esc(s){ var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+    function getWh(code){ return WAREHOUSES.find(function(w){ return w.Code === code; }) || WAREHOUSES[0]; }
+    function badge(st){ return "<span class=\"cl-badge " + (BADGE_CLS[st]||"b-scheduled") + "\">" + esc(st) + "</span>"; }
+    function canEdit(){ return currentRole !== "TrackingViewer"; }
+    function canCreate(){ return currentRole === "Administrator" || currentRole === "LogisticsManager" || currentRole === "Dispatcher"; }
+
+    function switchView(name){
+      document.querySelectorAll(".view-section").forEach(function(el){ el.classList.remove("active"); });
+      document.getElementById("view-" + name).classList.add("active");
+      document.querySelectorAll(".cl-nav .nav-link").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === name); });
+      window.scrollTo(0, 0);
+      if (name === "dashboard") renderDashboard();
+      if (name === "shipments") renderShipments();
+      if (name === "map") setTimeout(renderLiveMap, 60);
+      if (name === "warehouses") renderWarehouses();
+      if (name === "track") doTrack();
+    }
+
+    function setRole(r){
+      currentRole = r;
+      document.getElementById("dashRoleLabel").textContent = r;
+      document.getElementById("dashNewBtn").style.display = canCreate() ? "" : "none";
+      document.getElementById("shipNewBtn").style.display = canCreate() ? "" : "none";
+      renderShipments();
+    }
+
+    function toggleTheme(){
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (dark) document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", "dark");
+      document.getElementById("themeIco").className = dark ? "bi bi-moon-stars" : "bi bi-sun-fill text-warning";
+      if (document.getElementById("view-dashboard").classList.contains("active")) renderCharts();
+    }
+
+    function getStats(){
+      var t = shipments.length, d = 0, dl = 0, tr = 0, wt = 0;
+      shipments.forEach(function(s){
+        wt += Number(s.WeightTons || 0);
+        if (s.Status === "Delivered") d++;
+        if (s.Status === "Delayed") dl++;
+        if (s.Status === "In Transit") tr++;
+      });
+      return { total:t, delivered:d, delayed:dl, transit:tr, active:t-d, weight:wt.toFixed(1), sla: t ? Math.round(((t-dl)*100)/t) : 100 };
+    }
+
+    function renderDashboard(){
+      var st = getStats();
+      document.getElementById("kpiTotal").textContent = st.total;
+      document.getElementById("kpiWeight").textContent = st.weight + " MT across " + WAREHOUSES.length + " hubs";
+      document.getElementById("kpiSla").textContent = st.sla + "%";
+      document.getElementById("kpiDeliv").textContent = st.delivered + " delivered \u00B7 " + st.delayed + " delayed";
+      document.getElementById("kpiActive").textContent = st.active;
+      document.getElementById("kpiTransit").textContent = st.transit;
+      document.getElementById("kpiDelayed").textContent = st.delayed;
+      document.getElementById("heroStatText").textContent = st.total + " Active Shipments \u00B7 " + WAREHOUSES.length + " Regional Hubs";
+
+      var alerts = shipments.filter(function(s){ return s.Status === "Delayed" || s.Status === "At Customs"; });
+      document.getElementById("alertsList").innerHTML = alerts.length ? alerts.map(function(s){
+        return "<div class=\"p-3 rounded-3 border d-flex justify-content-between align-items-center\" style=\"border-color:var(--app-border)!important;background:var(--app-surface-2);cursor:pointer;\" onclick=\"openDetail(\x27" + esc(s.ContainerId) + "\x27)\">" +
+          "<div><div class=\"cl-mono fw-bold small\">" + esc(s.ContainerId) + "</div><div class=\"text-muted\" style=\"font-size:.75rem;\">" + esc(s.OriginWarehouse) + " &rarr; " + esc(s.DestinationWarehouse) + " &middot; " + esc(s.CurrentLocation) + "</div></div>" + badge(s.Status) + "</div>";
+      }).join("") : "<div class=\"text-muted small py-3\">All corridors running on schedule.</div>";
+
+      document.getElementById("dashHubs").innerHTML = WAREHOUSES.slice(0,5).map(function(w){
+        var act = shipments.filter(function(s){ return s.Status !== "Delivered" && (s.OriginWarehouse===w.Code || s.DestinationWarehouse===w.Code); }).length;
+        var pct = Math.min(100, Math.round(((w.UtilizedUnits + act * 12) * 100) / w.Capacity));
+        return "<div><div class=\"d-flex justify-content-between mb-1\"><span class=\"cl-mono fw-semibold\">" + w.Code + "</span><span class=\"cl-mono text-muted\">" + pct + "%</span></div><div class=\"cl-progress\"><div class=\"" + (pct>75?"is-delayed":"") + "\" style=\"width:" + pct + "%\"></div></div></div>";
+      }).join("");
+      renderCharts();
+    }
+
+    function renderCharts(){
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      var txtCol = dark ? "#CBD5E1" : "#334155";
+      var gridCol = dark ? "rgba(148,163,184,0.14)" : "#EEF2F7";
+      var st = getStats();
+      var base = Math.max(4, Math.floor(st.total/3));
+      var actData = [2,4,3,5,6,3,1].map(function(w){ return base + w; });
+      if (actChart) actChart.destroy();
+      actChart = new Chart(document.getElementById("actChart"), {
+        type:"bar",
+        data:{ labels:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], datasets:[
+          {label:"Dispatched", data:actData, backgroundColor:"#2563EB", borderRadius:6},
+          {label:"Delivered", data:actData.map(function(v){ return Math.max(1, Math.round(v*0.65)); }), backgroundColor:"#22D3EE", borderRadius:6}
+        ]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:txtCol}}},scales:{x:{ticks:{color:txtCol},grid:{display:false}},y:{ticks:{color:txtCol},grid:{color:gridCol}}}}
+      });
+
+      var counts = ["Scheduled","In Transit","At Customs","Out for Delivery","Delayed","Delivered"].map(function(k){ return shipments.filter(function(s){return s.Status===k;}).length; });
+      if (perfChart) perfChart.destroy();
+      perfChart = new Chart(document.getElementById("perfChart"), {
+        type:"doughnut",
+        data:{ labels:["Scheduled","In Transit","At Customs","Out for Delivery","Delayed","Delivered"], datasets:[{data:counts, backgroundColor:["#6366f1","#2563eb","#f59e0b","#14b8a6","#ef4444","#16a34a"], borderWidth:2, borderColor:dark?"#0C1426":"#fff"}] },
+        options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{position:"bottom",labels:{color:txtCol,boxWidth:10,font:{size:11}}}}}
+      });
+    }
+
+    function renderShipments(){
+      var q = (document.getElementById("fltSearch").value || "").toLowerCase();
+      var st = document.getElementById("fltStatus").value;
+      var wh = document.getElementById("fltWh").value;
+      var list = shipments.filter(function(s){
+        if (st && s.Status !== st) return false;
+        if (wh && s.OriginWarehouse !== wh && s.DestinationWarehouse !== wh) return false;
+        if (q && (s.ContainerId+" "+s.ManifestNo+" "+s.Carrier+" "+s.CargoDescription+" "+s.CurrentLocation).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      });
+      document.getElementById("shipRows").innerHTML = list.map(function(s){
+        var pct = STATUS_PCT[s.Status] || 20;
+        var cls = s.Status==="Delayed"?"is-delayed":(s.Status==="Delivered"?"is-delivered":"");
+        return "<tr>" +
+          "<td><div class=\"cl-mono fw-bold\">" + esc(s.ContainerId) + "</div><div class=\"text-muted cl-mono\" style=\"font-size:.72rem;\">" + esc(s.ManifestNo) + "</div></td>" +
+          "<td class=\"cl-mono\">" + esc(s.OriginWarehouse) + " &rarr; " + esc(s.DestinationWarehouse) + "</td>" +
+          "<td><div class=\"fw-semibold\">" + esc(s.Carrier) + "</div><div class=\"text-muted text-truncate\" style=\"max-width:210px;font-size:.74rem;\">" + esc(s.CargoDescription) + "</div></td>" +
+          "<td>" + badge(s.Status) + "</td>" +
+          "<td style=\"min-width:110px;\"><div class=\"cl-progress\"><div class=\"" + cls + "\" style=\"width:" + pct + "%\"></div></div></td>" +
+          "<td><span class=\"badge " + (s.Priority==="Critical"?"bg-danger":(s.Priority==="Express"?"bg-warning text-dark":"bg-secondary")) + "\">" + esc(s.Priority) + "</span></td>" +
+          "<td class=\"text-end text-nowrap\"><button class=\"btn btn-sm btn-outline-primary me-1\" onclick=\"openDetail(\x27" + esc(s.ContainerId) + "\x27)\">Details</button>" +
+          (canEdit() && s.Status !== "Delivered" ? "<button class=\"btn btn-sm btn-outline-success\" onclick=\"advanceStatus(\x27" + esc(s.ContainerId) + "\x27)\">&rarr; Next</button>" : "") + "</td></tr>";
+      }).join("");
+    }
+
+    function openDetail(cid){
+      var s = shipments.find(function(x){ return x.ContainerId === cid; });
+      if (!s) return;
+      document.getElementById("dmTitle").textContent = s.ContainerId + " \u2014 Waybill";
+      var evHtml = (s.Events || []).map(function(e){
+        return "<div class=\"cl-tl-item\"><span class=\"cl-tl-dot\"></span><div class=\"small fw-bold\">" + esc(e.Status) + " &middot; " + esc(e.Location) + "</div><div class=\"text-muted\" style=\"font-size:.74rem;\">" + esc(e.Note||"") + "</div></div>";
+      }).join("");
+      document.getElementById("dmBody").innerHTML =
+        "<div class=\"d-flex justify-content-between align-items-center mb-3\"><div><div class=\"fw-bold\">" + esc(s.CargoDescription) + "</div><div class=\"small text-muted\">" + esc(s.Carrier) + " &middot; " + esc(s.OriginWarehouse) + " &rarr; " + esc(s.DestinationWarehouse) + "</div></div>" + badge(s.Status) + "</div>" +
+        "<div class=\"p-3 bg-white text-dark border rounded-3 text-center mb-3\"><div id=\"modalBarcode\"></div><div class=\"cl-mono small fw-bold mt-1\">" + esc(s.ContainerId) + " | " + esc(s.ManifestNo) + "</div></div>" +
+        "<h6 class=\"fw-bold mb-2\">Milestone Timeline</h6><div class=\"cl-tl\">" + evHtml + "</div>";
+      renderCode39(document.getElementById("modalBarcode"), s.ContainerId);
+      var advBtn = document.getElementById("dmAdvanceBtn");
+      advBtn.style.display = canEdit() && s.Status !== "Delivered" ? "" : "none";
+      advBtn.onclick = function(){ advanceStatus(cid); bootstrap.Modal.getInstance(document.getElementById("detailModal")).hide(); };
+      new bootstrap.Modal(document.getElementById("detailModal")).show();
+    }
+
+    function advanceStatus(cid){
+      if (!canEdit()) return;
+      var s = shipments.find(function(x){ return x.ContainerId === cid; });
+      if (!s || s.Status === "Delivered") return;
+      var nxt = NEXT_STATUS[s.Status] || "Delivered";
+      s.Status = nxt;
+      if (!s.Events) s.Events = [];
+      s.Events.unshift({ TimestampUtc: new Date().toISOString(), Location: s.CurrentLocation || s.DestinationWarehouse, Status: nxt, Note: "Status updated by " + currentRole + " (demo mode)." });
+      saveShipments(); refreshAll();
+    }
+
+    function openCreateModal(){
+      if (!canCreate()) { alert("Tracking Viewer / Warehouse Operator cannot create shipments."); return; }
+      new bootstrap.Modal(document.getElementById("createModal")).show();
+    }
+
+    function createShipment(){
+      var cid = document.getElementById("csCid").value.trim().toUpperCase();
+      if (shipments.some(function(x){ return x.ContainerId === cid; })) { alert("Container ID already exists."); return; }
+      var orig = document.getElementById("csOrig").value, dest = document.getElementById("csDest").value;
+      var now = new Date().toISOString();
+      shipments.unshift({
+        ShipmentId:"SHP-" + (2000 + shipments.length + 1), ContainerId:cid, ManifestNo:"MNF-2612-" + (1100 + shipments.length),
+        OriginWarehouse:orig, DestinationWarehouse:dest, Carrier:document.getElementById("csCar").value.trim(),
+        CargoDescription:document.getElementById("csDesc").value.trim(), WeightTons:parseFloat(document.getElementById("csWt").value)||15,
+        Priority:document.getElementById("csPri").value, Status:"Scheduled", CurrentLocation:getWh(orig).Name,
+        DispatchTimeUtc:now, EtaUtc:new Date(Date.now()+172800000).toISOString(),
+        Events:[{TimestampUtc:now, Location:getWh(orig).Name, Status:"Scheduled", Note:"Created via CargoLink Portfolio Demo."}]
+      });
+      saveShipments(); bootstrap.Modal.getInstance(document.getElementById("createModal")).hide(); refreshAll(); switchView("shipments");
+    }
+
+    function trackQuick(id){ document.getElementById("trackInput").value = id; doTrack(); }
+    function doTrack(){
+      var q = (document.getElementById("trackInput").value || "").trim().toUpperCase();
+      var s = shipments.find(function(x){ return x.ContainerId.toUpperCase()===q || (x.ManifestNo||"").toUpperCase()===q; });
+      var el = document.getElementById("trackResult");
+      if (!s) { el.innerHTML = "<div class=\"cl-frame p-4 text-center text-warning\">Reference not found. Try CLNK-482910 or CLNK-610492.</div>"; return; }
+      var pct = STATUS_PCT[s.Status] || 20;
+      var ev = (s.Events||[]).map(function(e){ return "<div class=\"cl-tl-item\"><span class=\"cl-tl-dot\"></span><div class=\"small fw-bold text-white\">" + esc(e.Status) + " &middot; " + esc(e.Location) + "</div><div class=\"small\" style=\"color:#94A3B8;\">" + esc(e.Note||"") + "</div></div>"; }).join("");
+      el.innerHTML = "<div class=\"cl-frame p-4\">" +
+        "<div class=\"d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3\"><div><div class=\"cl-mono fs-4 fw-bold text-white\">" + esc(s.ContainerId) + "</div><div class=\"small\" style=\"color:#94A3B8;\">" + esc(getWh(s.OriginWarehouse).City) + " (" + esc(s.OriginWarehouse) + ") &rarr; " + esc(getWh(s.DestinationWarehouse).City) + " (" + esc(s.DestinationWarehouse) + ") &middot; " + esc(s.Carrier) + "</div></div>" + badge(s.Status) + "</div>" +
+        "<div class=\"cl-progress mb-4\"><div class=\"" + (s.Status==="Delayed"?"is-delayed":(s.Status==="Delivered"?"is-delivered":"")) + "\" style=\"width:" + pct + "%\"></div></div>" +
+        "<h6 class=\"fw-bold text-white mb-3\">Milestone History (Privacy-Redacted)</h6><div class=\"cl-tl\">" + ev + "</div></div>";
+    }
+
+    function renderLiveMap(){
+      if (!liveMapObj) {
+        liveMapObj = L.map("liveMap").setView([20.5, 78.9], 5);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution:"&copy; OpenStreetMap" }).addTo(liveMapObj);
+      } else {
+        liveMapObj.invalidateSize();
+      }
+      liveMapObj.eachLayer(function(l){ if (!(l instanceof L.TileLayer)) liveMapObj.removeLayer(l); });
+      WAREHOUSES.forEach(function(h){
+        L.circleMarker([h.Latitude, h.Longitude], {radius:5, fillColor:"#0F172A", color:"#22D3EE", weight:2, fillOpacity:.9}).addTo(liveMapObj).bindTooltip(h.Code + " - " + h.City);
+      });
+      var side = "";
+      shipments.forEach(function(s){
+        var o = getWh(s.OriginWarehouse), d = getWh(s.DestinationWarehouse);
+        var t = (STATUS_PCT[s.Status] || 20) / 100;
+        var lat = o.Latitude + (d.Latitude - o.Latitude) * t;
+        var lng = o.Longitude + (d.Longitude - o.Longitude) * t;
+        L.polyline([[o.Latitude,o.Longitude],[d.Latitude,d.Longitude]], {color:"#2563EB",weight:1.4,dashArray:"5,6",opacity:.45}).addTo(liveMapObj);
+        L.circleMarker([lat, lng], {radius:6.5, fillColor:s.Status==="Delayed"?"#EF4444":"#22D3EE", color:"#0B1221", weight:2, fillOpacity:.95}).addTo(liveMapObj)
+          .bindPopup("<b>" + esc(s.ContainerId) + "</b> (" + esc(s.Status) + ")<br/>" + esc(o.Code) + " &rarr; " + esc(d.Code));
+        side += "<div class=\"p-2 mb-2 border rounded-3 small\" style=\"border-color:var(--app-border)!important;background:var(--app-surface-2);cursor:pointer;\" onclick=\"liveMapObj.setView([" + lat + "," + lng + "],7)\">" +
+          "<div class=\"d-flex justify-content-between\"><strong class=\"cl-mono\">" + esc(s.ContainerId) + "</strong>" + badge(s.Status) + "</div>" +
+          "<div class=\"text-muted\" style=\"font-size:.73rem;\">" + esc(o.Code) + " &rarr; " + esc(d.Code) + " &middot; " + esc(s.CurrentLocation) + "</div></div>";
+      });
+      document.getElementById("mapSide").innerHTML = side;
+    }
+
+    function renderWarehouses(){
+      document.getElementById("whGrid").innerHTML = WAREHOUSES.map(function(w){
+        var act = shipments.filter(function(s){ return s.Status !== "Delivered" && (s.OriginWarehouse===w.Code || s.DestinationWarehouse===w.Code); }).length;
+        var pct = Math.min(100, Math.round(((w.UtilizedUnits + act * 12) * 100) / w.Capacity));
+        return "<div class=\"col-md-6 col-lg-3\"><div class=\"cl-card p-3 h-100\">" +
+          "<div class=\"d-flex justify-content-between align-items-center mb-1\"><span class=\"cl-mono fw-bold text-primary\">" + w.Code + "</span><span class=\"badge " + (w.OperationalStatus==="High Load"?"bg-warning text-dark":"bg-success") + "\">" + w.OperationalStatus + "</span></div>" +
+          "<div class=\"fw-bold small mb-1\">" + w.Name + "</div><div class=\"text-muted mb-2\" style=\"font-size:.74rem;\">" + w.City + " &middot; " + w.ManagerName + "</div>" +
+          "<div class=\"d-flex justify-content-between small mb-1\"><span class=\"text-muted\">Utilization</span><span class=\"cl-mono fw-semibold\">" + pct + "%</span></div>" +
+          "<div class=\"cl-progress\"><div class=\"" + (pct>75?"is-delayed":"") + "\" style=\"width:" + pct + "%\"></div></div>" +
+          "<div class=\"text-muted mt-2\" style=\"font-size:.72rem;\">" + act + " active shipments &middot; " + w.Capacity + " TEU</div></div></div>";
+      }).join("");
+    }
+
+    function exportCsv(){
+      var escCsv = function(v){ v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v)) v = "\x27" + v; return "\"" + v.replace(/"/g, "\"\"") + "\""; };
+      var lines = ["ContainerId,ManifestNo,Origin,Destination,Carrier,Priority,Status,WeightTons,Location"];
+      shipments.forEach(function(s){ lines.push([s.ContainerId,s.ManifestNo,s.OriginWarehouse,s.DestinationWarehouse,s.Carrier,s.Priority,s.Status,s.WeightTons,s.CurrentLocation].map(escCsv).join(",")); });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], {type:"text/csv"}));
+      a.download = "cargolink-shipments-demo.csv"; a.click();
+    }
+
+    function renderCode39(container, raw){
+      var map = {"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw","*":"nwnnwnwnn"," ":"nwwnnnwnn"};
+      var text = "*" + raw.toUpperCase().replace(/[^0-9A-Z\- ]/g, "") + "*", x = 8, rects = [];
+      for (var i = 0; i < text.length; i++){ var pat = map[text[i]] || map[" "]; for (var j = 0; j < pat.length; j++){ var w = pat[j]==="w"?4:2; if (j%2===0) rects.push("<rect x=\""+x+"\" y=\"4\" width=\""+w+"\" height=\"50\" fill=\"#0f172a\"/>"); x += w; } x += 2; }
+      container.innerHTML = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 "+(x+8)+" 58\" style=\"width:100%;max-width:300px;height:58px;\"><rect width=\""+(x+8)+"\" height=\"58\" fill=\"#fff\"/>"+rects.join("")+"</svg>";
+    }
+
+    function refreshAll(){
+      var st = getStats();
+      document.getElementById("heroStatText").textContent = st.total + " Active Shipments \u00B7 " + WAREHOUSES.length + " Regional Hubs";
+      if (document.getElementById("view-dashboard").classList.contains("active")) renderDashboard();
+      if (document.getElementById("view-shipments").classList.contains("active")) renderShipments();
+      if (document.getElementById("view-warehouses").classList.contains("active")) renderWarehouses();
+      if (document.getElementById("view-map").classList.contains("active")) renderLiveMap();
+    }
+
+    WAREHOUSES.forEach(function(w){
+      ["fltWh","csOrig","csDest"].forEach(function(id){
+        var opt = document.createElement("option"); opt.value = w.Code; opt.textContent = w.Code + " - " + w.City;
+        document.getElementById(id).appendChild(opt);
+      });
+    });
+    document.getElementById("csDest").value = "DEL-02";
+    refreshAll();
+  </script>
+</body>
+</html>

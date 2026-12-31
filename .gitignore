@@ -1,0 +1,19 @@
+# Visual Studio / .NET Build Artifacts
+.vs/
+bin/
+obj/
+packages/
+*.user
+*.suo
+*.cache
+*.log
+*.bak
+
+# CRITICAL: Never commit Azure Publish Profiles or deployment credentials
+*.PublishSettings
+*.pubxml.user
+Properties/PublishProfiles/*.pubxml.user
+
+# OS files
+Thumbs.db
+.DS_Store

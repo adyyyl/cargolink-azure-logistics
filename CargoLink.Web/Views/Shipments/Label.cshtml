@@ -1,0 +1,75 @@
+@model CargoLink.Web.Models.Shipment
+@{
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+    ViewBag.Title = "Shipping Label - " + Model.ContainerId;
+    Warehouse originObj = ViewBag.OriginObj as Warehouse;
+    Warehouse destObj = ViewBag.DestObj as Warehouse;
+}
+
+<div class="container" style="padding-top:5.5rem;">
+    <div class="d-flex justify-content-between align-items-center mb-2 cl-no-print" style="max-width:720px;margin-left:auto;margin-right:auto;">
+        <a href="@Url.Action("Index", "Track", new { q = Model.ContainerId })" class="btn btn-sm cl-btn-ghost">
+            <i class="bi bi-arrow-left me-1"></i>Back to Tracking
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-sm cl-btn-primary">
+            <i class="bi bi-printer-fill me-1"></i>Print Waybill Label
+        </button>
+    </div>
+
+    <div class="cl-label-sheet shadow-sm">
+        <div class="d-flex justify-content-between align-items-start pb-3 border-bottom border-2 border-dark">
+            <div>
+                <div class="fw-extrabold fs-3" style="letter-spacing:-0.03em;">Cargo<span style="color:#d97706;">Link</span></div>
+                <div class="small fw-semibold text-uppercase">Official Container Dispatch Waybill</div>
+            </div>
+            <div class="text-end">
+                <div class="badge bg-dark text-white fs-6 cl-mono mb-1">@Model.Priority.ToUpperInvariant()</div>
+                <div class="cl-mono small">@Model.ManifestNo</div>
+            </div>
+        </div>
+
+        <div class="row py-3 border-bottom border-dark">
+            <div class="col-6 border-end border-dark">
+                <div class="text-uppercase fw-bold" style="font-size:0.7rem;">From (Origin Hub)</div>
+                <div class="fs-4 fw-bold cl-mono">@Model.OriginWarehouse</div>
+                <div class="fw-semibold">@(originObj != null ? originObj.Name : "")</div>
+                <div class="small">@(originObj != null ? originObj.City + ", " + originObj.Region : "")</div>
+            </div>
+            <div class="col-6 ps-4">
+                <div class="text-uppercase fw-bold" style="font-size:0.7rem;">To (Destination Hub)</div>
+                <div class="fs-4 fw-bold cl-mono">@Model.DestinationWarehouse</div>
+                <div class="fw-semibold">@(destObj != null ? destObj.Name : "")</div>
+                <div class="small">@(destObj != null ? destObj.City + ", " + destObj.Region : "")</div>
+            </div>
+        </div>
+
+        <div class="row py-3 border-bottom border-dark small">
+            <div class="col-4">
+                <div class="text-uppercase fw-bold" style="font-size:0.68rem;">Container Type</div>
+                <div class="fw-semibold">@Model.ContainerType</div>
+            </div>
+            <div class="col-4">
+                <div class="text-uppercase fw-bold" style="font-size:0.68rem;">Gross Weight</div>
+                <div class="fw-semibold cl-mono">@Model.WeightTons.ToString("0.0") MT</div>
+            </div>
+            <div class="col-4">
+                <div class="text-uppercase fw-bold" style="font-size:0.68rem;">Dock / Seal</div>
+                <div class="fw-semibold cl-mono">@Model.DockBay / @(string.IsNullOrEmpty(Model.SealNumber) ? "N/A" : Model.SealNumber)</div>
+            </div>
+            <div class="col-8 mt-3">
+                <div class="text-uppercase fw-bold" style="font-size:0.68rem;">Cargo Description</div>
+                <div class="fw-semibold">@Model.CargoDescription</div>
+            </div>
+            <div class="col-4 mt-3">
+                <div class="text-uppercase fw-bold" style="font-size:0.68rem;">Carrier</div>
+                <div class="fw-semibold">@Model.Carrier</div>
+            </div>
+        </div>
+
+        <div class="text-center pt-4">
+            <div data-barcode="@Model.ContainerId"></div>
+            <div class="cl-mono fw-bold fs-4 mt-1" style="letter-spacing:0.18em;">@Model.ContainerId</div>
+            <div class="small mt-1">Dispatched: @Model.DispatchTimeUtc.ToString("dd MMM yyyy, HH:mm") UTC &middot; ETA: @Model.EtaUtc.ToString("dd MMM yyyy, HH:mm") UTC</div>
+        </div>
+    </div>
+</div>

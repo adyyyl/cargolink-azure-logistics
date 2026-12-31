@@ -1,0 +1,62 @@
+@model List<CargoLink.Web.Models.AppNotification>
+@{
+    ViewBag.Title = "Notifications";
+    bool unreadOnly = ViewBag.UnreadOnly != null && (bool)ViewBag.UnreadOnly;
+}
+<div class="cl-page-bar">
+    <div>
+        <div class="cl-eyebrow-app mb-1">Activity Feed</div>
+        <h1 class="h3 fw-bold mb-1">Notification Centre</h1>
+        <p class="small text-muted mb-0">@ViewBag.UnreadCount unread alert(s) across dispatches, customs, delays and hubs.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="@Url.Action("Index", "Notifications", new { unreadOnly = !unreadOnly })" class="btn btn-sm btn-outline-secondary">@(unreadOnly ? "Show All" : "Unread Only")</a>
+        @using (Html.BeginForm("MarkAllRead", "Notifications", FormMethod.Post, new { @class = "d-inline" }))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-sm btn-outline-primary">Mark All Read</button>
+        }
+        @using (Html.BeginForm("ClearRead", "Notifications", FormMethod.Post, new { @class = "d-inline" }))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-sm btn-outline-danger">Clear Read</button>
+        }
+    </div>
+</div>
+
+<div class="vstack gap-2">
+    @if (Model.Count == 0)
+    {
+        <div class="cl-card p-5 text-center text-muted"><i class="bi bi-bell-slash fs-1 d-block mb-2"></i>All caught up!</div>
+    }
+    @foreach (AppNotification n in Model)
+    {
+        string borderCol = n.Severity == "Danger" ? "#DC2626" : (n.Severity == "Warning" ? "#D97706" : (n.Severity == "Success" ? "#16A34A" : "#2563EB"));
+        string ico = n.Category == "Delayed" ? "bi-exclamation-triangle-fill" : (n.Category == "Delivered" ? "bi-check2-circle" : (n.Category == "Warehouse" ? "bi-building-fill" : "bi-bell-fill"));
+        <div class="cl-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-3 gsap-card" style="border-left:3px solid @borderCol;opacity:@(n.IsRead ? "0.7" : "1");">
+            <div class="d-flex align-items-start gap-3">
+                <span class="cl-kpi-icon flex-shrink-0" style="background:var(--app-surface-2);color:@borderCol;"><i class="bi @ico"></i></span>
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge bg-light text-dark border">@n.Category</span>
+                        <strong class="small">@n.Title</strong>
+                        @if (!n.IsRead) { <span class="badge bg-primary" style="font-size:0.62rem;">NEW</span> }
+                    </div>
+                    <div class="small text-muted">@n.Message</div>
+                    <div class="cl-mono text-muted mt-1" style="font-size:0.71rem;">@n.CreatedAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</div>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                @if (!n.IsRead)
+                {
+                    using (Html.BeginForm("MarkRead", "Notifications", FormMethod.Post, new { @class = "d-inline" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Mark Read</button>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>

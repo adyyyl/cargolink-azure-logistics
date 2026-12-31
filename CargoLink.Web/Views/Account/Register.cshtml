@@ -1,0 +1,29 @@
+@model CargoLink.Web.Models.RegisterViewModel
+@{
+    Layout = "~/Views/Shared/_PublicLayout.cshtml";
+    ViewBag.Title = "Create Account";
+}
+<section style="padding:7.5rem 0 4rem;min-height:88vh;background:radial-gradient(ellipse 60% 50% at 75% 25%, rgba(34,211,238,0.16), transparent 60%), #080D1B;">
+    <div class="container">
+        <div class="cl-glass p-4 p-lg-5 mx-auto gsap-hero" style="max-width:660px;">
+            <div class="cl-pub-eyebrow mb-3">Public Self-Registration</div>
+            <h2 class="fw-bold mb-1">Create your CargoLink account</h2>
+            <p class="small mb-4" style="color:#94A3B8;">New accounts receive read-only Tracking Viewer access. Administrators can promote roles anytime.</p>
+            @using (Html.BeginForm("Register", "Account", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger small" })
+                <div class="row g-3">
+                    <div class="col-md-6">@Html.LabelFor(m => m.FullName, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.FullName, new { @class = "form-control text-white border-secondary", style = "background:#0B1221;" })@Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger small" })</div>
+                    <div class="col-md-6">@Html.LabelFor(m => m.Email, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.Email, new { @class = "form-control text-white border-secondary", style = "background:#0B1221;" })@Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })</div>
+                    <div class="col-md-6">@Html.LabelFor(m => m.Company, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.Company, new { @class = "form-control text-white border-secondary", style = "background:#0B1221;" })</div>
+                    <div class="col-md-6">@Html.LabelFor(m => m.Phone, new { @class = "form-label small fw-semibold" })@Html.TextBoxFor(m => m.Phone, new { @class = "form-control text-white border-secondary", style = "background:#0B1221;" })</div>
+                    <div class="col-md-6">@Html.LabelFor(m => m.Password, new { @class = "form-label small fw-semibold" })@Html.PasswordFor(m => m.Password, new { @class = "form-control text-white border-secondary", style = "background:#0B1221;" })@Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })</div>
+                    <div class="col-md-6">@Html.LabelFor(m => m.ConfirmPassword, new { @class = "form-label small fw-semibold" })@Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control text-white border-secondary", style = "background:#0B1221;" })@Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger small" })</div>
+                </div>
+                <button type="submit" class="btn cl-btn-primary w-100 py-2 mt-4 mb-3">Create Account</button>
+            }
+            <div class="text-center small" style="color:#94A3B8;">Already registered? <a href="@Url.Action("Login", "Account")" class="text-info text-decoration-none">Sign in</a></div>
+        </div>
+    </div>
+</section>
